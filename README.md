@@ -4,11 +4,11 @@
 
 Welcome to **BloxZ**!
 
-BloxZ is a gaming project featuring multiple game modes, multiplayer functionality, and ongoing development by Pixlect Studio.
+BloxZ is a gaming project featuring multiple game modes, multiplayer functionality, social features, and ongoing development by **Pixlect Studio**.
 
 ---
 
-## 🎮 Game Modes
+## Game Modes
 
 ### SPEEDRUNNERS
 Race through challenging levels and compete with other players.
@@ -21,7 +21,22 @@ Survive the falling ice challenge! Once at least 3 players enter the ice lobby, 
 
 ---
 
-## 📱 Mobile Compatibility Notice
+## Social Features
+
+BloxZ includes social features designed to help players connect.
+
+- **Friends:** View your friends and manage your connections.
+- **All Players:** Discover registered BloxZ accounts.
+- **Friend Requests:** Send, accept, and decline friend requests.
+- **Homepage Requests:** View incoming friend requests directly on the homepage.
+- **Player Profiles:** View player profiles and available account information.
+- **Messages:** Send direct messages to accepted friends.
+
+Some social actions require a registered and signed-in account. Guest accounts have limited access.
+
+---
+
+## Mobile Compatibility Notice
 
 BloxZ is primarily designed for desktop screens.
 
@@ -31,7 +46,7 @@ For the best experience, playing on a desktop or laptop is recommended.
 
 ---
 
-## 🔒 PROPRIETARY CODE — ALL RIGHTS RESERVED
+## PROPRIETARY CODE — ALL RIGHTS RESERVED
 
 **This repository is PUBLICLY VIEWABLE, NOT OPEN SOURCE.**
 
@@ -43,17 +58,21 @@ You are strictly prohibited from:
 - Modifying or creating derivative versions.
 - Redistributing or republishing any part of the project.
 - Reusing the code in personal or commercial projects.
+- Selling or commercially distributing BloxZ or its components.
+- Removing copyright notices or attribution.
 - Claiming BloxZ or its source code as your own.
 
-No permission is granted to copy, modify, distribute, or reuse this project without explicit written authorization from the copyright holder.
+No permission is granted to copy, modify, distribute, sell, or reuse this project without explicit written authorization from the copyright holder.
+
+Viewing the repository does not grant a licence to use its source code.
 
 ---
 
-## 🚀 Development
+## Development
 
 BloxZ is developed by **Pixlect Studio**.
 
-Future updates may introduce new features, improvements, and game modes.
+Future updates may introduce new features, improvements, social functionality, and game modes.
 
 ---
 
@@ -61,4 +80,4 @@ Future updates may introduce new features, improvements, and game modes.
 
 Copyright © 2026 Pixlect Studio. All Rights Reserved.
 
-**Unauthorized copying, modification, redistribution, and reuse are prohibited.**
+**Unauthorized copying, modification, redistribution, resale, and reuse are prohibited.**
