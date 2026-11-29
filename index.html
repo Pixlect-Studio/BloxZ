@@ -811,21 +811,23 @@ function srGroundAt(x,z,fromY){let g=-1e9;for(const p of SR.P){if(!p.on)continue
 function srCarTick(dt){if(!SR||SR.lv!==100||!SR.cars)return;const K=c=>!!keys[c];
  if(SR.car){const c=SR.car,th=(K('KeyW')||K('ArrowUp')?1:0)-(K('KeyS')||K('ArrowDown')?.7:0),st=(K('KeyA')||K('ArrowLeft')?1:0)-(K('KeyD')||K('ArrowRight')?1:0),
   bo=K('ShiftLeft')||K('ShiftRight'),br=K('Space'),mx=bo?44:30;
-  c.spd+=(th*(bo?30:20)-c.spd*(th?.45:2.6))*dt;if(br)c.spd*=Math.max(0,1-dt*5);c.spd=clamp(c.spd,-11,mx);
-  c.h+=st*2.0*dt*clamp(Math.abs(c.spd)/9,0,1)*(c.spd<0?-1:1);
-  const fx=-Math.sin(c.h),fz=-Math.cos(c.h),gr=br?.3:.9;
-  c.vx+=(fx*c.spd-c.vx)*Math.min(1,dt*(1.5+gr*9));c.vz+=(fz*c.spd-c.vz)*Math.min(1,dt*(1.5+gr*9));
+  c.spd+=(th*(bo?34:22)-c.spd*(th?.45:2.6))*dt;if(br)c.spd*=Math.max(0,1-dt*2.2);c.spd=clamp(c.spd,-12,mx);
+  c.h+=st*2.1*dt*clamp(Math.abs(c.spd)/9,0,1)*(c.spd<0?-1:1)*(br?1.7:1);
+  const fx=-Math.sin(c.h),fz=-Math.cos(c.h),grip=br?2.4:(Math.abs(c.spd)>26?11:14);
+  c.vx+=(fx*c.spd-c.vx)*Math.min(1,dt*grip);c.vz+=(fz*c.spd-c.vz)*Math.min(1,dt*grip);
   let nx=c.x+c.vx*dt,nz=c.z+c.vz*dt;const R=1.6;
   for(const p of SR.P){if(!(p.on&&p.st!==2))continue;if(Math.abs(nx-p.x)>=p.hw+R||Math.abs(nz-p.z)>=p.hd+R)continue;const top=p.sl?tp(p):p.y;if(c.y>top-.1||c.y+2<top-p.th)continue;
    const dx=(p.hw+R)-Math.abs(nx-p.x),dz=(p.hd+R)-Math.abs(nz-p.z);
    if(dx<dz){nx+=nx<p.x?-dx:dx;c.vx*=-.15}else{nz+=nz<p.z?-dz:dz;c.vz*=-.15}c.spd*=.72}
   c.x=nx;c.z=nz;const gt=srGroundAt(nx,nz,c.y+2.5);
   if(c.y>gt+.1){c.vy-=30*dt;c.y+=c.vy*dt;if(c.y<gt){c.y=gt;c.vy=0}}else{c.y=gt;c.vy=0}
-  c.g.position.set(c.x,c.y,c.z);c.g.rotation.y=c.h;c.g.rotation.z=-st*.05*clamp(Math.abs(c.spd)/18,0,1);
+  c.g.position.set(c.x,c.y,c.z);c.g.rotation.y=c.h;c.g.rotation.z=-st*.07*clamp(Math.abs(c.spd)/18,0,1);c.g.rotation.x=+(-th*.05*clamp(Math.abs(c.spd)/20,0,1)).toFixed(3);
   const sp=c.spd*dt*1.7;c.wheels.forEach(w=>{w.rotation.x-=sp});c.front.forEach(w=>{w.rotation.y=st*.42});
-  px=c.x;py=c.y;pz=c.z;vx=vy=vz=0;yaw=c.h;pitch=.33;zoomT=11;SR.carHint=1;return}
+  px=c.x;py=c.y;pz=c.z;vx=vy=vz=0;yaw=c.h;pitch=.33;zoomT=11;SR.carHint=1;driveBtnSync();return}
  let best=null,bd=64;(SR.cars||[]).forEach(c=>{const d=(c.x-px)*(c.x-px)+(c.z-pz)*(c.z-pz);if(d<bd){bd=d;best=c}});srCarNear=best;
- if(best&&!srCarHint){srCarHint=1;toast('Press E to get in the car','rgba(0,140,90,.92)')}}
+ driveBtnSync();if(best&&!srCarHint){srCarHint=1;toast('Press E or tap DRIVE to get in','rgba(0,140,90,.92)')}}
+function driveBtn(){let b=document.getElementById('driveBtn');if(!b){document.body.insertAdjacentHTML('beforeend',"<button id='driveBtn' style='position:fixed;right:16px;bottom:104px;z-index:6;display:none;padding:15px 20px;border-radius:16px;border:0;background:#00c07a;color:#04261a;font-weight:900;font-size:15px;box-shadow:0 8px 24px rgba(0,0,0,.45);letter-spacing:.04em'>DRIVE</button>");b=document.getElementById('driveBtn');b.onclick=()=>{if(SR&&SR.car)srCarExit();else if(srCarNear&&SR&&!SR.car)srCarEnter()}}return b}
+function driveBtnSync(){const b=driveBtn();if(!b)return;const on=state==='play'&&game==='sr'&&SR&&(SR.car||srCarNear);b.style.display=on?'block':'none';b.textContent=SR&&SR.car?'EXIT':'DRIVE'}
 function srCarEnter(){const c=srCarNear;if(!c||SR.car)return;SR.car=c;c.spd=0;c.vx=c.vz=0;c.y=Math.max(c.y,srGroundAt(c.x,c.z,1e5));beep(520,780,.14,'square');toast('W/S drive - A/D steer - Shift boost - Space brake - E exit','rgba(0,120,200,.92)')}
 function srCarExit(){const c=SR.car;if(!c)return;SR.car=null;px=c.x+2.6;pz=c.z+2.6;py=c.y+.1;vx=vz=vy=0;yaw=c.h;toast('Out of the car')}
 addEventListener('keydown',e=>{if(state!=='play'||e.repeat||/INPUT|SELECT|TEXTAREA/.test(e.target.tagName))return;if(e.code==='KeyE'){if(SR&&SR.car)srCarExit();else if(SR&&SR.cars&&SR.cars.length)srCarEnter()}});
