@@ -1,83 +1,145 @@
 # BloxZ
 
-<sub>**BETA V1.0.0 — RELEASE**</sub>
+**BETA V1.0.0 — RELEASE**
 
-Welcome to **BloxZ**!
+BloxZ is a browser-based multiplayer game platform featuring 3D gameplay, obstacle challenges, player interaction, and an in-game virtual currency called **BuxZ**.
 
-BloxZ is a gaming project featuring multiple game modes, multiplayer functionality, social features, and ongoing development by **Pixlect Studio**.
+Built and developed by **Pixlect Studio**.
 
 ---
+
+## About BloxZ
+
+BloxZ brings together multiple game experiences in one platform. Players can explore supported multiplayer modes, complete challenges, earn BuxZ, interact with other players, and use the in-game economy.
+
+BloxZ is currently in beta. Features and gameplay systems may change as development continues.
 
 ## Game Modes
 
 ### SPEEDRUNNERS
-Race through challenging levels and compete with other players.
+Race through colorful 3D obstacle courses across multiple themed worlds. Complete levels, avoid obstacles, activate checkpoints, and try to beat your best times.
 
-### DEMO
-Explore experimental gameplay and test features.
+- 40 numbered levels.
+- 8 themed worlds.
+- Different difficulty levels.
+- Checkpoints and timed challenges.
+- BuxZ rewards for completing levels.
 
 ### FALLING ICE
-Survive the falling ice challenge! Once at least 3 players enter the ice lobby, a 20-second countdown begins, allowing additional players to join before the round starts.
+A multiplayer survival challenge where players compete on platforms that begin breaking after the round starts.
+
+- Requires at least 3 players.
+- A 20-second countdown begins when the player requirement is met.
+- Stay on the platforms and try to survive.
+
+### DEMO
+A demonstration area for exploring BloxZ gameplay and features.
+
+Some other listed experiences may not be available yet.
+
+## Multiplayer
+
+BloxZ includes multiplayer features that allow players to interact with other players in supported experiences.
+
+Current features include:
+
+- Live chat.
+- Player lists.
+- Friends interface.
+- Multiplayer gameplay in supported modes.
+
+SPEEDRUNNERS and FALLING ICE use real players rather than bots for their supported multiplayer sessions.
+
+## BuxZ Economy
+
+**BuxZ** is BloxZ's in-game virtual currency. It is used within the game and is not real-world money.
+
+Players can earn BuxZ through supported gameplay rewards. Completing a SPEEDRUNNERS level awards 60 BuxZ, with additional rewards possible for Premium players.
+
+## BloxZPay
+
+BloxZPay is the in-game BuxZ payment system.
+
+It allows eligible logged-in players to send BuxZ to registered BloxZ accounts, including accounts that are currently offline.
+
+### BloxZPay features
+
+- Select a registered recipient.
+- Search through registered accounts.
+- Send a one-time BuxZ payment.
+- Set up a daily recurring payment.
+- Add a payment note of up to 100 characters.
+- Send a notification to the recipient.
+- Cancel an active recurring payment.
+
+### Daily payments
+
+Daily recurring payments are checked when the sender logs in. They are not processed in real time while the sender is offline or the game is closed.
+
+BloxZPay transfers virtual BuxZ only. It does not process real-world financial transactions.
+
+## Chat Commands
+
+BloxZ includes a command system for supported game and player features.
+
+| Command | Description |
+|---|---|
+| `/help` | Displays available commands |
+| `/balance` | Displays your BuxZ balance |
+| `/Pay [username] [amount] [reason]` | Sends BuxZ to another account |
+| `/bloxzpay` | Opens BloxZPay |
+| `/BC` | Opens the Broadcast Manager |
+| `/DevDate` | Opens the developer update panel |
+| `/DD` | Alternative command for DevDate |
+
+Additional commands may be available depending on account permissions.
+
+## Accounts and Data
+
+BloxZ uses Firebase Realtime Database for supported online account and multiplayer data.
+
+Some game information, including certain local game settings and progress values, may be stored in the browser.
+
+Availability of features can depend on the database configuration and permissions.
+
+## Beta Notice
+
+BloxZ is a beta release. This means:
+
+- Some features may be unfinished.
+- Bugs and unexpected behavior may occur.
+- Multiplayer availability depends on connectivity.
+- Features may be changed, improved, or removed.
+- Daily BloxZPay processing depends on the sender logging in.
+
+Please report bugs and problems so they can be reviewed.
+
+## Credits
+
+**Developer:** Pixlect Studio  
+**Project:** BloxZ  
+**Release:** BETA V1.0.0  
+**Platform:** Web Browser
+
+## Copyright and Usage Rules
+
+Copyright © 2026 Pixlect Studio. All rights reserved.
+
+BloxZ is proprietary software. Public availability of this project does not mean that it is open source.
+
+Unless you have received written permission from Pixlect Studio, you may not:
+
+- Claim BloxZ or its original work as your own.
+- Copy, redistribute, or republish the project.
+- Modify or create derivative versions for distribution.
+- Remove copyright notices or attribution.
+- Sell, commercially redistribute, or resell the project or its contents.
+- Reupload the project under another name while presenting it as your own work.
+
+All original project assets, code, branding, and materials remain the property of their respective owners.
+
+For permission requests, contact Pixlect Studio through its official channels.
 
 ---
 
-## Social Features
-
-BloxZ includes social features designed to help players connect.
-
-- **Friends:** View your friends and manage your connections.
-- **All Players:** Discover registered BloxZ accounts.
-- **Friend Requests:** Send, accept, and decline friend requests.
-- **Homepage Requests:** View incoming friend requests directly on the homepage.
-- **Player Profiles:** View player profiles and available account information.
-- **Messages:** Send direct messages to accepted friends.
-
-Some social actions require a registered and signed-in account. Guest accounts have limited access.
-
----
-
-## Mobile Compatibility Notice
-
-BloxZ is primarily designed for desktop screens.
-
-On mobile devices, the screen layout might appear **congested, cramped, or improperly arranged**. Some interface elements may not display as intended.
-
-For the best experience, playing on a desktop or laptop is recommended.
-
----
-
-## PROPRIETARY CODE — ALL RIGHTS RESERVED
-
-**This repository is PUBLICLY VIEWABLE, NOT OPEN SOURCE.**
-
-The source code is available for viewing purposes only.
-
-You are strictly prohibited from:
-
-- Copying or reproducing any part of the source code.
-- Modifying or creating derivative versions.
-- Redistributing or republishing any part of the project.
-- Reusing the code in personal or commercial projects.
-- Selling or commercially distributing BloxZ or its components.
-- Removing copyright notices or attribution.
-- Claiming BloxZ or its source code as your own.
-
-No permission is granted to copy, modify, distribute, sell, or reuse this project without explicit written authorization from the copyright holder.
-
-Viewing the repository does not grant a licence to use its source code.
-
----
-
-## Development
-
-BloxZ is developed by **Pixlect Studio**.
-
-Future updates may introduce new features, improvements, social functionality, and game modes.
-
----
-
-## © Copyright
-
-Copyright © 2026 Pixlect Studio. All Rights Reserved.
-
-**Unauthorized copying, modification, redistribution, resale, and reuse are prohibited.**
+**BloxZ — Developed by Pixlect Studio.**
