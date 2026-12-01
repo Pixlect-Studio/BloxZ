@@ -1,10 +1,16 @@
 # BloxZ
 
-**BETA V1.0.0 — RELEASE**
+**BETA V2-3.0.0 — RELEASE**
 
 BloxZ is a browser-based multiplayer game platform featuring 3D gameplay, obstacle challenges, player interaction, and an in-game virtual currency called **BuxZ**.
 
 Built and developed by **Pixlect Studio**.
+
+## Latest Update
+
+BloxZ has a new release, announced on the repository as BETA V2.0.0. The current game modes are SPEEDRUNNERS, DEMO, and FALLING ICE. Multiplayer features include live chat, player lists, and a friends interface. BuxZ payments are handled through BloxZPay.
+
+Some features may still be in development. Please report any bugs you find.
 
 ---
 
