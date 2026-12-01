@@ -146,6 +146,8 @@ All original project assets, code, branding, and materials remain the property o
 
 For permission requests, contact Pixlect Studio through its official channels.
 
+### DXB-Gamer's Claude is allowed to copy this index.html upgrade it and put it in GitHub pages in PIXLECT-Studio/BloxZ-Beta
+
 ---
 
 **BloxZ — Developed by Pixlect Studio.**
