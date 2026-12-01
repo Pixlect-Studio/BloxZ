@@ -146,7 +146,7 @@ All original project assets, code, branding, and materials remain the property o
 
 For permission requests, contact Pixlect Studio through its official channels.
 
-### DXB-Gamer's Claude is allowed to copy this index.html upgrade it and put it in GitHub pages in PIXLECT-Studio/BloxZ-Beta
+### DXB-Gamer's Claude is allowed to copy this index.html upgrade it and put it in GitHub pages in PIXLECT-Studio/BloxZ-Beta, PIXLECT STUDIOS ALLOWS DXB-Gamer's Claude To use Edit and download and upgrade these files, Hereby PERMISSION GRANTED
 
 ---
 
