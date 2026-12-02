@@ -227,7 +227,10 @@ body:not(.menu) #tcMenuBtn{display:none}
 <div class="gc dis"><div class="th"></div><div class="nm">Cube Defenders</div><div class="st">Coming soon</div></div></div></section>
 <section id="t-game" hidden><button class="bk" id="back">← Back</button><div class="big"><div class="th thd"><i style="left:12%;bottom:12%;background:#4caf50;width:56px;height:56px"></i><i style="left:34%;bottom:34%;background:#42a5f5;width:56px;height:56px"></i><i style="left:56%;bottom:56%;background:#ab47bc;width:56px;height:56px"></i><i style="left:76%;bottom:76%;background:#ffd700;width:56px;height:56px"></i></div><div class="info"><h1>DEMO</h1><div class="st" style="color:#bdbebe">By ECLIPSE3 - PIXLECT Games</div><p style="color:#cfd3da">A towering cube parkour obby. Climb hundreds of blocks through the clouds to the golden summit.</p><button class="btn" id="play">▶</button><p style="font-size:13px">You have not played this yet.</p></div></div></section>
 <section id="t-avatar" hidden><h2 style="margin:0">Avatar</h2><div class="av"><div id="figw"><div id="fig"><div class="fh"><i></i><i></i><b></b></div><div class="ft"></div><div class="fal"></div><div class="far"></div><div class="fll"></div><div class="flr"></div></div></div>
-<div><h3 style="margin-top:0">Skin Tone &amp; Colors</h3><div class="pt" id="pt"></div><div id="pal"></div><input type="color" id="cust" title="Custom color"><button class="btn alt" id="rst" style="max-width:200px">Reset avatar</button></div></div></section>
+<div><h3 style="margin-top:0">Skin Tone &amp; Colors</h3><div class="pt" id="pt"></div><div id="pal"></div><input type="color" id="cust" title="Custom color"><button class="btn alt" id="rst" style="max-width:200px">Reset avatar</button>
+<div style="margin-top:16px;"><h3 style="margin:0 0 8px;">Minecraft Skin Pack</h3><div id="skinPack" style="display:flex;gap:8px;flex-wrap:wrap"></div></div>
+<div style="margin-top:12px;"><h3 style="margin:0 0 8px;">Upload Skin</h3><label class="btn alt" style="display:inline-block;max-width:200px;cursor:pointer;" for="skinUpload">Upload Skin</label><input type="file" id="skinUpload" accept="image/png,image/jpeg" style="display:none"></div>
+</div></div></section>
 </main></div></div>
 <div class="ov hide" id="pause"><div class="card"><h2>Paused</h2><p>Reset points: checkpoints save your progress.</p><button class="btn" id="resume">Resume</button><button class="btn alt" id="respawn">Respawn at checkpoint</button><button class="btn alt" id="restart">Restart tower</button><button class="btn alt" id="leave">Leave to Blox home</button></div></div>
 <div id="tc"></div><div id="tcRot">↻ Rotate your phone to landscape</div><button id="tcMenuBtn">📱 Mobile controls</button>
@@ -391,10 +394,18 @@ const head=part(.9,.9,.9,0xf5cd30,0,2.05,0);
 const eyeM=M(0x111111),baseFaceMeshes=[];[-.2,.2].forEach(x=>{const e=new THREE.Mesh(boxGeo,eyeM);e.scale.set(.12,.16,.05);e.position.set(x,2.12,.46);av.add(e);baseFaceMeshes.push(e)});
 const sm=new THREE.Mesh(boxGeo,eyeM);sm.scale.set(.38,.07,.05);sm.position.set(0,1.88,.46);av.add(sm);baseFaceMeshes.push(sm);
 const armL=part(.4,1,.4,0xf5cd30,-.7,1.6,0,-.45),armR=part(.4,1,.4,0xf5cd30,.7,1.6,0,-.45);
-const legL=part(.45,1,.45,0x4caf50,-.25,.6,0,-.5),legR=part(.45,1,.45,0x4caf50,.25,.6,0,-.5);
+const legL=part(.45,1,.45,0x4caf50,-.25,.6,0,-.5),legR=part(.45,1,.45,0x4caf50,-.25,.6,0,-.5);
 const DEF={head:'#f5cd30',torso:'#1e88e5',arms:'#f5cd30',legs:'#4caf50'};
 const pc=Object.assign({},DEF);
 try{Object.assign(pc,JSON.parse(localStorage.getItem('blox-colors')||'{}'))}catch(e){}
+const minecraftSkins={
+  steve:{head:'#c68642',torso:'#00aaff',arms:'#c68642',legs:'#3a3a8c'},
+  alex:{head:'#d9a066',torso:'#7f2a7f',arms:'#d9a066',legs:'#3a3a8c'},
+  zombie:{head:'#5a8a3a',torso:'#2d5a27',arms:'#5a8a3a',legs:'#2d4a1f'},
+  creeper:{head:'#5aa800',torso:'#4f8a00',arms:'#5aa800',legs:'#3d6b00'},
+  skeleton:{head:'#e0e0e0',torso:'#c8c8c8',arms:'#e0e0e0',legs:'#b0b0b0'}
+};
+let mcSkin = localStorage.getItem('bloxz-mcskin')||'none';
 function applyColors(){const set=(g,c)=>g.children[0].material.color.set(c);set(torso,pc.torso);set(head,pc.head);set(armL,pc.arms);set(armR,pc.arms);set(legL,pc.legs);set(legR,pc.legs)}
 scene.add(av);
 
@@ -532,12 +543,14 @@ $('menuBtn').onclick=()=>{if(state==='play')setState('pause')};
 const pal=['#f2f3f3','#a1a5a2','#635f62','#1b2a35','#f5cd30','#e8ba36','#da8541','#eb8059','#d7545a','#c4281c','#7b2e2f','#b8527b','#8b5fbf','#6b327c','#0d69ac','#1e88e5','#42a5f5','#008f9c','#26c6da','#a4bd47','#4b974b','#287f47','#4caf50','#ffd700','#aa8855','#7c5c46','#e0b88a','#f2c9a3','#ffd9b8','#5c3a21','#cfcfcf','#111111'];
 const parts={head:'Head',torso:'Torso',arms:'Arms',legs:'Legs'};let selPart='head';
 function paint(){const s=document.documentElement.style;for(const k in pc)s.setProperty('--'+k,pc[k]);document.querySelectorAll('.sw').forEach(e=>e.classList.toggle('on',e.dataset.c===pc[selPart]));document.querySelectorAll('#pt button').forEach(e=>e.classList.toggle('on',e.dataset.p===selPart));$('cust').value=pc[selPart]}
-function setColor(c){pc[selPart]=c;applyColors();paint();try{localStorage.setItem('blox-colors',JSON.stringify(pc))}catch(e){}}
+function setColor(c){mcSkin='none';try{localStorage.setItem('bloxz-mcskin','none')}catch(e){}pc[selPart]=c;applyColors();paint();try{localStorage.setItem('blox-colors',JSON.stringify(pc))}catch(e){}}
 function showTab(t){['home','game','avatar'].forEach(x=>$('t-'+x).hidden=x!==t);document.querySelectorAll('.si[data-tab]').forEach(e=>e.classList.toggle('on',e.dataset.tab===(t==='game'?'home':t)))}
 pal.forEach(c=>{const d=document.createElement('div');d.className='sw';d.dataset.c=c;d.style.background=c;d.onclick=()=>setColor(c);$('pal').appendChild(d)});
 Object.entries(parts).forEach(([k,n])=>{const b=document.createElement('button');b.dataset.p=k;b.textContent=n;b.onclick=()=>{selPart=k;paint()};$('pt').appendChild(b)});
 $('cust').oninput=e=>setColor(e.target.value);
-$('rst').onclick=()=>{Object.assign(pc,DEF);applyColors();paint();try{localStorage.removeItem('blox-colors')}catch(e){}};
+$('rst').onclick=()=>{Object.assign(pc,DEF);mcSkin='none';try{localStorage.setItem('bloxz-mcskin','none')}catch(e){}applyColors();paint();try{localStorage.removeItem('blox-colors')}catch(e){}try{localStorage.removeItem('bloxz-skinpng')}catch(e){}};
+(function initSkinPack(){const pack=$('skinPack');if(!pack)return;Object.keys(minecraftSkins).forEach(name=>{const btn=document.createElement('button');btn.className='btn alt';btn.style.cssText='flex:0 0 auto;padding:6px 10px;font-size:12px';btn.textContent=name.charAt(0).toUpperCase()+name.slice(1);btn.onclick=()=>{mcSkin=name;try{localStorage.setItem('bloxz-mcskin',name)}catch(e){}const sc=minecraftSkins[name];Object.assign(pc,sc);applyColors();paint();try{localStorage.setItem('blox-colors',JSON.stringify(pc))}catch(e){}};pack.appendChild(btn);});})();
+const skinUploadEl=$('skinUpload');if(skinUploadEl){skinUploadEl.onchange=(e)=>{const f=e.target.files&&e.target.files[0];if(!f)return;const reader=new FileReader();reader.onload=(ev)=>{try{localStorage.setItem('bloxz-skinpng',ev.target.result);mcSkin='uploaded';try{localStorage.setItem('bloxz-mcskin','uploaded')}catch(e){}toast&&toast('Skin uploaded (saved locally).','rgba(0,120,200,.9)');}catch(err){toast&&toast('Skin upload failed (too large).','rgba(200,60,60,.9)')}};reader.readAsDataURL(f);};}
 document.querySelectorAll('.si[data-tab]').forEach(e=>e.onclick=()=>showTab(e.dataset.tab));
 $('demoCard').onclick=()=>showTab('game');$('back').onclick=()=>showTab('home');
 $('leave').onclick=$('leave2').onclick=()=>{setState('menu');showTab('home')};
@@ -561,6 +574,7 @@ const ALLG=[
 {id:'racer',name:'APEX RACER',genre:'Racing',hide:1,ok:1,c:['#ff7043','#ffd54a'],desc:'Drive a car around a 3D circuit. W/S accelerate and brake, A/D steer, hold Space or Shift to drift. Finish 3 laps and beat your best lap.'},
 {id:'survival',name:'CUBE SURVIVAL',genre:'Survival',hide:1,ok:1,c:['#7e57c2','#26c6da'],desc:'Stay alive on a block arena above lava. Tiles turn red and fall away, and block bars sweep across: jump over them. Survive 60 seconds (3 rounds) to win. Shift sprints.'},
 {id:'speedrun',name:'SPEED RUN',genre:'Speedrun',hide:1,ok:0,c:['#ec407a','#ffca28'],desc:'Short timed obstacle courses. Not available yet.'},
+{id:'shot',name:'SHOT',genre:'Gun Game',hide:1,ok:1,c:['#f44336','#212121'],desc:'Fast arena shooter: aim and shoot targets before time runs out. Survive waves and score points!'},
 {id:'tower',name:'TOWER CLIMB',genre:'Climbing',ok:0,c:['#26a69a','#9ccc65'],desc:'A ladder and ledge climbing challenge. Not available yet.'},
 {id:'sr',name:'SPEEDRUNNERS',genre:'Parkour',ok:1,c:['#26c6da','#ab47bc'],desc:'Race through colorful 3D worlds, master dangerous jumps, dodge moving obstacles, activate checkpoints, and beat your best times. 40 short numbered levels across 8 themed worlds, from easy to expert. Keep your momentum and beat the clock.'}];
 ALLG.push(
