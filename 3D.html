@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BloxZ · 3D Studio</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:#1b1d21;color:#fff;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;padding:24px}
+header{display:flex;align-items:center;justify-content:space-between;max-width:900px;margin:0 auto 22px}
+h1{margin:0;font-size:26px}
+header a{color:#9be7ff;font-weight:700;text-decoration:none}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:18px;max-width:900px;margin:0 auto}
+.card{background:#232527;border-radius:14px;padding:24px;display:flex;flex-direction:column;gap:12px}
+.card h2{margin:0;font-size:20px}
+.card p{margin:0;color:#bdbebe;line-height:1.5;font-size:14px}
+.btn{display:block;width:100%;background:#00b06f;color:#fff;border:0;border-radius:8px;padding:12px;font-weight:800;font-size:15px;cursor:pointer;text-align:center}
+.btn:hover{filter:brightness(1.1)}
+.btn.alt{background:#3a3d44}
+input[type=file]{color:#bdbebe;font-size:14px}
+#msg{min-height:20px;font-size:14px;margin-top:4px}
+#msg.ok{color:#9be7a8}
+#msg.err{color:#ff8a8a}
+.list{max-width:900px;margin:22px auto 0;background:#232527;border-radius:14px;padding:20px}
+.list h2{margin:0 0 10px;font-size:18px}
+.item{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0;border-top:1px solid #2f3236}
+.item small{color:#9be7ff}
+.item button{background:#3a3d44;color:#fff;border:0;border-radius:6px;padding:7px 12px;cursor:pointer;font-weight:700}
+.empty{color:#bdbebe;font-size:14px}
+</style>
+</head>
+<body>
+<header>
+  <h1>3D Studio</h1>
+  <a href="index.html">Back to BloxZ</a>
+</header>
+
+<div class="grid">
+  <section class="card">
+    <h2>Upload game</h2>
+    <p>Choose a game .json file you downloaded from 3D Studio. It will appear in Discover under Community courses.</p>
+    <input type="file" id="file" accept=".json,application/json">
+    <button class="btn" id="upload">Upload game</button>
+    <div id="msg"></div>
+  </section>
+
+  <section class="card">
+    <h2>Create game</h2>
+    <p>Build a new game in 3D Studio, then download its .json file and upload it here.</p>
+    <button class="btn alt" id="create">Create game</button>
+  </section>
+</div>
+
+<section class="list">
+  <h2>Your uploaded games</h2>
+  <div id="list"></div>
+</section>
+
+<script>
+(function(){
+  var KEY='bzUploads', MAX=20, MAX_BYTES=3*1024*1024, TYPES_SPAWN='S', TYPES_FINISH='F';
+  var msg=document.getElementById('msg'), list=document.getElementById('list');
+
+  function load(){ try{ var a=JSON.parse(localStorage.getItem(KEY)||'[]'); return Array.isArray(a)?a:[]; }catch(e){ return []; } }
+  function save(a){ localStorage.setItem(KEY, JSON.stringify(a)); }
+  function say(text, ok){ msg.textContent=text; msg.className=ok?'ok':'err'; }
+  function clean(v, max){ return String(v==null?'':v).replace(/[<>]/g,'').trim().slice(0,max); }
+
+  // Checks the file is a playable game: a blocks list with a Spawn and a Finish (or a Spawn in story mode).
+  function toGame(obj, fileName){
+    if(!obj || typeof obj!=='object' || Array.isArray(obj)) throw new Error('This file is not a game.');
+    var blocks = typeof obj.blocks==='string' ? JSON.parse(obj.blocks) : obj.blocks;
+    if(!Array.isArray(blocks) || !blocks.length) throw new Error('No blocks were found in this file.');
+    blocks = blocks.filter(function(b){
+      return Array.isArray(b) && b.length>=4 && Number.isInteger(b[0]) && Number.isInteger(b[1]) && Number.isInteger(b[2]) && b[2]>=0 && b[2]<=9 && typeof b[3]==='string' && b[3].length===1;
+    }).slice(0,6000);
+    var types = blocks.map(function(b){ return b[3]; });
+    var mode = ['platform','obby','story'].indexOf(obj.mode)>=0 ? obj.mode : 'platform';
+    if(types.indexOf(TYPES_SPAWN)<0) throw new Error('The game needs a Spawn block.');
+    if(mode!=='story' && types.indexOf(TYPES_FINISH)<0) throw new Error('The game needs a Finish block.');
+    var name = clean(obj.t || obj.name || fileName.replace(/\.json$/i,''), 24) || 'Uploaded game';
+    var w = Number.isInteger(obj.w) && obj.w>=0 && obj.w<=99 ? obj.w : 0;
+    return {
+      id: Date.now().toString(36)+Math.random().toString(36).slice(2,6),
+      name: name,
+      desc: clean(obj.d || obj.text || '', 80),
+      mode: mode,
+      w: w,
+      blocks: blocks,
+      script: clean(obj.script || '', 4000),
+      anims: Array.isArray(obj.anims) ? obj.anims.slice(0,200) : [],
+      ents: Array.isArray(obj.ents) ? obj.ents.slice(0,40) : [],
+      ts: Date.now()
+    };
+  }
+
+  function render(){
+    var a = load();
+    list.innerHTML = '';
+    if(!a.length){ var e=document.createElement('p'); e.className='empty'; e.textContent='Nothing uploaded yet.'; list.appendChild(e); return; }
+    a.forEach(function(g){
+      var row=document.createElement('div'); row.className='item';
+      var left=document.createElement('div');
+      var b=document.createElement('b'); b.textContent=g.name;
+      var s=document.createElement('small'); s.textContent=' · '+g.mode+' · '+g.blocks.length+' blocks';
+      left.appendChild(b); left.appendChild(s);
+      var rm=document.createElement('button'); rm.textContent='Remove';
+      rm.onclick=function(){ save(load().filter(function(x){ return x.id!==g.id; })); render(); say('Removed '+g.name, true); };
+      row.appendChild(left); row.appendChild(rm); list.appendChild(row);
+    });
+  }
+
+  document.getElementById('upload').onclick=function(){
+    var input=document.getElementById('file'), f=input.files && input.files[0];
+    if(!f){ say('Choose a .json file first.', false); return; }
+    if(f.size>MAX_BYTES){ say('That file is too big (3 MB max).', false); return; }
+    var reader=new FileReader();
+    reader.onload=function(){
+      try{
+        var game=toGame(JSON.parse(String(reader.result||'')), f.name);
+        var a=load();
+        if(a.length>=MAX){ say('You already have '+MAX+' uploaded games. Remove one first.', false); return; }
+        a.push(game); save(a); render();
+        say('Uploaded "'+game.name+'". Open Discover in BloxZ to play it.', true);
+        input.value='';
+      }catch(err){ say(err.message || 'Could not read that file.', false); }
+    };
+    reader.onerror=function(){ say('Could not read that file.', false); };
+    reader.readAsText(f);
+  };
+
+  document.getElementById('create').onclick=function(){
+    location.href='https://www.bloxz.pixlect-studios.com/3D.html';
+  };
+
+  render();
+})();
+</script>
+</body>
+</html>
