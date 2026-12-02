@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en"><head><script>setTimeout(function(){if(!window.__bloxReady)location.replace('404.html')},20000)</script><meta charset="utf-8">
+<html lang="en"><head><link rel="icon" type="image/png" href="favicon-index.png"><script>setTimeout(function(){if(!window.__bloxReady)location.replace('404.html')},20000)</script><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>BloxZ</title>
 <style>
@@ -583,7 +583,7 @@ const rec=$('demoCard').parentElement;rec.id='rowRec';
 rec.previousElementSibling.insertAdjacentHTML('beforebegin','<h3>Continue Playing</h3><div class="row" id="rowCont"></div>');
 $('mainc').insertAdjacentHTML('beforeend',`<section id='t-disc' hidden><h2 style='margin:0 0 12px'>Discover</h2><input id='dq' placeholder='Search games' style='background:#121316;border:1px solid #3a3d44;border-radius:6px;padding:9px 12px;color:#fff;width:100%;max-width:340px;margin-bottom:12px'><div class='pt' id='chips'></div><div class='row' id='rowDisc' style='flex-wrap:wrap'></div></section>
 <section id='t-fav' hidden><h2 style='margin:0 0 12px'>Favorites</h2><div class='row' id='rowFav' style='flex-wrap:wrap'></div></section>
-<section id='t-set' hidden><h2 style='margin:0 0 12px'>Settings</h2><p>Mouse sensitivity <input type='range' id='sens' min='0.3' max='3' step='0.1'> <b id='sensV'></b></p><p>Sound effects <input type='range' id='vol' min='0' max='1' step='0.05'> <label><input type='checkbox' id='mute'> Mute</label></p><p>Mobile controls <button class='btn alt' id='tcOpen' style='display:inline-block;width:auto;margin:0 0 0 8px;padding:8px 14px;font-size:14px'>📱 Preview &amp; adjust</button></p><p><label><input type='checkbox' id='notMob'> Not on mobile: use laptop controls (unlocks SPEEDRUNNERS on phones and tablets)</label></p><p><label><input type='checkbox' id='randLv'> Randomized Speedrun levels (new layout every run)</label></p><p><label><input type='checkbox' id='autoSt'> Auto flips when you jump</label></p><p class='na'>Light theme</p><p class='na'>Marketplace &amp; avatar accessories</p><button class='btn alt' id='wipe' style='max-width:240px'>Reset saved progress</button></section>`);
+<section id='t-set' hidden><h2 style='margin:0 0 12px'>Settings</h2><p>Mouse sensitivity <input type='range' id='sens' min='0.3' max='3' step='0.1'> <b id='sensV'></b></p><p>Sound effects <input type='range' id='vol' min='0' max='1' step='0.05'> <label><input type='checkbox' id='mute'> Mute</label></p><p>Mobile controls <button class='btn alt' id='tcOpen' style='display:inline-block;width:auto;margin:0 0 0 8px;padding:8px 14px;font-size:14px'>📱 Preview &amp; adjust</button></p><p><label><input type='checkbox' id='notMob'> Not on mobile: use laptop controls (unlocks SPEEDRUNNERS on phones and tablets)</label></p><p><label><input type='checkbox' id='randLv'> Randomized Speedrun levels (new layout every run)</label></p><p><label><input type='checkbox' id='autoSt'> Auto flips when you jump</label></p><p class='na'>Light theme</p><p class='na'>Marketplace &amp; avatar accessories</p><p style='color:#bdbebe'>Support: Email : dxb.gamer.2014@gmail.com for assistance.</p><button class='btn alt' id='wipe' style='max-width:240px'>Reset saved progress</button></section>`);
 const side=$('side');
 side.querySelector('.si').insertAdjacentHTML('afterend',"<a class='si' data-tab='disc'>🔍 Discover</a><a class='si' data-tab='fav'>★ Favorites</a>");
 side.insertAdjacentHTML('beforeend',"<a class='si' data-tab='set'>⚙️ Settings</a>");
@@ -1943,9 +1943,10 @@ function closePl(relock){plOpen=false;$('plist').classList.add('hide');if(relock
 addEventListener('keydown',e=>{const t=e.target;
  if(t===$('chI')){if(e.key==='Enter'){e.preventDefault();sendChat()}else if(e.key==='Escape'){e.preventDefault();closeChat(true)}e.stopPropagation();return}
  if(/INPUT|SELECT|TEXTAREA/.test(t.tagName)||(state!=='play'&&state!=='menu'&&state!=='pause')||!$('banM').classList.contains('hide'))return;
+ if(chOpen&&e.code==='Escape'){e.preventDefault();e.stopPropagation();closeChat(true);return}
  if(plOpen){if(e.code==='Tab'||e.code==='Escape'){e.preventDefault();closePl(true)}e.stopPropagation();return}
  if(e.code==='Tab'){e.preventDefault();e.stopPropagation();NAME?openPl():toast('Pick a name first');return}
- if(e.code==='KeyT'&&!e.repeat){e.preventDefault();e.stopPropagation();toggleChat()}},true);
+ if((e.code==='KeyT'||e.code==='Enter')&&!e.repeat){e.preventDefault();e.stopPropagation();toggleChat()}},true);
 addEventListener('keyup',e=>{if(chOpen||plOpen)e.stopPropagation()},true);
 document.addEventListener('pointerlockchange',e=>{if(chOpen||plOpen)e.stopImmediatePropagation()},true);
 function pb(p,txt,fn,alt){const b=document.createElement('button');b.textContent=txt;b.style.cssText='margin-left:4px;border:0;border-radius:5px;padding:3px 8px;font-weight:800;cursor:pointer;color:#fff;background:'+(alt?'#555':'#00b06f');b.onclick=fn;p.appendChild(b)}
@@ -3415,8 +3416,8 @@ updateAvatarPreview();
  const oldSrFinish=srFinish;srFinish=function(){const before=bux;oldSrFinish();if(!guestMode&&SR&&SR.lv!==100){const bonus=isPrem()?7+Math.floor(Math.random()*14):0;bux=before+60+bonus;SV();showBux();toastNotice('Level complete!','+'+(60+bonus)+' BuxZ')}};
  // `/Pay`, `/balance`, `/DevDate`, `/DD` and remaining staff commands.
  const oldCmd=cmd;cmd=async function(t){const raw=t.slice(1).trim(),parts=raw?raw.split(/\s+/):[],k=(parts.shift()||'').toLowerCase();if(guestMode&&k!=='help'){sys('Log in to use commands');return}
- if(k==='devdate'||k==='dd'){openPanel('Developer Update');return}
- if(k==='bc'){openPanel('Broadcast Manager');return}
+ if(k==='devdate'||k==='dd'){if(!['owner','admin','developer'].includes(ROLE)){sys('You do not have permission');return}openPanel('Developer Update');return}
+ if(k==='bc'){if(!['owner','admin','developer'].includes(ROLE)){sys('You do not have permission');return}openPanel('Broadcast Manager');return}
  if(k==='balance'){sys('Your balance: '+(isPrem()?'∞':Math.floor(bux))+' BuxZ');return}
  if(k==='pay'){sys('Payments are made from the Pay tab on the left side.');return}
  if(k==='help'){sys('/DevDate /DD · /broadcast [message] · /BC (manage broadcasts) · /balance · /warn · /history · /whois · /profile · /stafflist · /serverinfo · /ping · /slowmode · /lockchat · /report · /message [username] [message] · /mute [username] · /unmute [username] · /unlockchat'+(ROLE==='owner'?' · /role [username] [role]':''));return}
