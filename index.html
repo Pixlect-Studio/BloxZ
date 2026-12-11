@@ -7818,7 +7818,7 @@ function addButtons(){const nav=document.getElementById('nav');if(nav&&!document
 addButtons();setTimeout(addButtons,1500);
 /* "Connect with BloxZ" from the stand-alone app: ?connect=1 opened in a pop-up */
 let want=false;try{want=new URLSearchParams(location.search).get('connect')==='1'&&!!window.opener}catch(e){}
-if(want&&!OFF){const allowed=['https://www.bloxz.pixlect-studios.com','https://bloxz.pixlect-studios.com',location.origin].filter(o=>o&&o!=='null');
+if(want&&!OFF){const allowed=['https://www.bloxz.pixlect-studios.com','https://bloxz.pixlect-studios.com','https://pixlect-studio.github.io',location.origin].filter(o=>o&&o!=='null');
  const iv=setInterval(()=>{const lg=document.getElementById('login');if(lg&&!lg.classList.contains('hide'))return;const a=account();if(!a){return}clearInterval(iv);
   const d=document.createElement('div');d.style.cssText='position:fixed;inset:0;z-index:2147483600;display:grid;place-items:center;background:rgba(8,10,25,.75)';
   d.innerHTML=`<div style="width:min(420px,92vw);background:#313338;color:#fff;border-radius:16px;padding:24px;text-align:center;font-family:system-ui,sans-serif;box-shadow:0 30px 70px rgba(0,0,0,.5)"><div style="font-size:46px">🔗</div><h2 style="margin:6px 0">Connect with BloxZ</h2><p style="color:#b5bac1;font-weight:600">BLXZ-Connect wants to sign in as <b style="color:#fff">${a.u.replace(/[<>&]/g,'')}</b>. It can chat with your account, nothing else.</p><button id="cnAllow" style="border:0;border-radius:8px;padding:12px 26px;font-weight:900;font-size:16px;background:#23a55a;color:#fff;cursor:pointer">Allow</button> <button id="cnDeny" style="border:0;border-radius:8px;padding:12px 18px;font-weight:800;background:#4e5058;color:#fff;cursor:pointer">Cancel</button></div>`;
