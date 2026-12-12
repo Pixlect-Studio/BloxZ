@@ -38,6 +38,15 @@ A multiplayer survival challenge where players compete on platforms that begin b
 - A 20-second countdown begins when the player requirement is met.
 - Stay on the platforms and try to survive.
 
+### BLOX CITY (new)
+An open-world crime sandbox. Roam a living city with traffic and pedestrians, take any car with `E`, run timed delivery jobs for cash and BuxZ, pick up money off the streets, and lose the police when your wanted level rises. `F` punches, `Shift` boosts, `Space` is the handbrake. Includes a minimap, car damage and explosions.
+
+### METEOR MAYHEM (new)
+Survive 90 seconds of meteors on an arena above lava. Watch the red warning rings, jump onto the pillars and collect gems. You have 3 lives, and each wave is faster than the last.
+
+### COIN CRAZE (new)
+Collect every coin across a winding chain of floating sky islands as fast as you can. It has launch pads, moving islands and a checkpoint on every island.
+
 ### DEMO
 A demonstration area for exploring BloxZ gameplay and features.
 

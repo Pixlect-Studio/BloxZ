@@ -1,0 +1,360 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BloxZ JSEngine - Physics Sandbox</title>
+<style>
+  :root { color-scheme: dark; --ink:#e8edf7; --dim:#8a96ab; --accent:#5aa9ff; }
+  html,body { margin:0; height:100%; overflow:hidden; background:#0b0f19; font:13px/1.4 system-ui,Segoe UI,Roboto,sans-serif; color:var(--ink); }
+  canvas { display:block; width:100vw; height:100vh; cursor:grab; }
+  canvas.grabbing { cursor:grabbing; }
+  .panel { position:fixed; background:rgba(14,19,32,.72); backdrop-filter:blur(8px); border:1px solid rgba(255,255,255,.07); border-radius:10px; padding:10px 12px; }
+  #hud { top:12px; left:12px; min-width:200px; font-variant-numeric:tabular-nums; }
+  #hud h1 { font-size:14px; margin:0 0 6px; letter-spacing:.3px; }
+  #hud .row { display:flex; justify-content:space-between; gap:16px; color:var(--dim); }
+  #hud .row b { color:var(--ink); font-weight:600; }
+  #help { bottom:12px; left:12px; color:var(--dim); max-width:620px; }
+  #help kbd { background:#1b2438; border:1px solid #2c3850; border-bottom-width:2px; border-radius:4px; padding:0 5px; color:var(--ink); font:12px ui-monospace,Consolas,monospace; }
+  #scenes { top:12px; right:12px; display:flex; gap:6px; }
+  #scenes button { background:#1b2438; color:var(--ink); border:1px solid #2c3850; border-radius:7px; padding:6px 10px; cursor:pointer; font:inherit; }
+  #scenes button.on { background:var(--accent); color:#06121f; border-color:var(--accent); font-weight:600; }
+  #scenes button:hover:not(.on) { border-color:var(--accent); }
+  #toast { top:64px; left:50%; transform:translateX(-50%); opacity:0; transition:opacity .25s; pointer-events:none; }
+  #toast.show { opacity:1; }
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+
+<div id="hud" class="panel">
+  <h1>BloxZ Physics</h1>
+  <div class="row"><span>Scene</span><b id="sceneName">-</b></div>
+  <div class="row"><span>FPS</span><b id="fps">0</b></div>
+  <div class="row"><span>Step time</span><b id="stepMs">0.00 ms</b></div>
+  <div class="row"><span>Bodies</span><b id="bodies">0</b></div>
+  <div class="row"><span>Awake / asleep</span><b id="awake">0 / 0</b></div>
+  <div class="row"><span>Contacts</span><b id="contacts">0</b></div>
+  <div class="row"><span>Kinetic energy</span><b id="energy">0 J</b></div>
+  <div class="row"><span>Status</span><b id="status">running</b></div>
+</div>
+
+<div id="scenes" class="panel"></div>
+
+<div id="help" class="panel">
+  <kbd>Drag</kbd> grab &nbsp; <kbd>C</kbd> circle &nbsp; <kbd>B</kbd> box &nbsp; <kbd>T</kbd> triangle &nbsp;
+  <kbd>Space</kbd> pause &nbsp; <kbd>.</kbd> step &nbsp; <kbd>R</kbd> reset &nbsp; <kbd>D</kbd> debug &nbsp;
+  <kbd>1</kbd>-<kbd>4</kbd> scenes
+</div>
+<div id="toast" class="panel"></div>
+
+<script src="physics.js"></script>
+<script>
+(function () {
+  'use strict';
+  const { World } = Physics;
+  const canvas = document.getElementById('c');
+  const ctx = canvas.getContext('2d');
+  const PPM_MIN = 18;             // minimum pixels per metre
+  let ppm = 40, ox = 0, oy = 0, dpr = 1;
+
+  // ----- palette / polish helpers
+  const PALETTE = ['#5aa9ff', '#ff7a7a', '#ffd166', '#8be9a8', '#c59bff', '#ff9f5a', '#6ee7e7', '#f4a3d8'];
+  const colorOf = b => PALETTE[b.id % PALETTE.length];
+  const sparks = [];              // contact-begin flashes, purely cosmetic
+  const toast = document.getElementById('toast');
+  let toastTimer = 0;
+  function say(msg) {
+    toast.textContent = msg; toast.classList.add('show');
+    clearTimeout(toastTimer); toastTimer = setTimeout(() => toast.classList.remove('show'), 1200);
+  }
+
+  // ----- world & scenes
+  let world, scene = 0, paused = false, debug = false, stepOnce = false, grab = null;
+  let lastStepMs = 0;
+
+  function frameFloor(w) {
+    w.createBox(0, -0.5, 80, 1, { type: 'static', friction: 0.8 });       // floor top at y=0
+    w.createBox(-20, 15, 1, 40, { type: 'static' });                     // left wall
+    w.createBox(20, 15, 1, 40, { type: 'static' });                      // right wall
+  }
+
+  const scenes = [
+    { name: 'Stack', build(w) {
+      frameFloor(w);
+      const rows = 10, bw = 1.2, bh = 0.6;
+      for (let r = 0; r < rows; r++) for (let c = 0; c < rows - r; c++) {
+        const x = (c - (rows - r - 1) / 2) * (bw + 0.02);
+        w.createBox(x, bh / 2 + r * (bh + 0.001), bw, bh, { friction: 0.7, restitution: 0.05 });
+      }
+      w.createCircle(-6, 9, 0.8, { restitution: 0.85, density: 2 });       // bouncy ball
+    }},
+    { name: 'Cradle', build(w) {
+      frameFloor(w);
+      const n = 5, r = 0.6, L = 6, top = 12, pull = -0.9;
+      for (let i = 0; i < n; i++) {
+        const px = (i - (n - 1) / 2) * (2 * r);
+        const a = i === 0 ? pull : 0;                // first ball starts pulled back
+        const pivot = w.createCircle(px, top, 0.07, { type: 'static' });
+        const ball = w.createCircle(px + L * Math.sin(a), top - L * Math.cos(a), r, {
+          density: 7.8, restitution: 0.98, friction: 0, linearDamping: 0, angularDamping: 0,
+        });
+        w.createRevoluteJoint(pivot, ball, px, top);
+      }
+    }},
+    { name: 'Ramp', build(w) {
+      frameFloor(w);
+      w.createBox(-3, 4, 16, 0.6, { type: 'static', angle: -0.32, friction: 0.9 });
+      const fr = [0, 0.1, 0.25, 0.4, 0.6, 0.9];
+      fr.forEach((f, i) => w.createBox(-9 + i * 2.1, 9 + i * 0.4, 1, 1, { friction: f, restitution: 0 }));
+    }},
+    { name: 'Chain', build(w) {
+      frameFloor(w);
+      const x = -6, top = 14, len = 0.7, links = 12, r = 0.8;
+      let prev = w.createBox(x, top, 1.2, 0.5, { type: 'static' });
+      // joint i sits at the bottom of the previous segment (top end of link i)
+      for (let i = 0; i < links; i++) {
+        const link = w.createBox(x, top - 0.25 - (i + 0.5) * len, 0.25, len, { density: 1.5 });
+        w.createRevoluteJoint(prev, link, x, top - 0.25 - i * len);
+        prev = link;
+      }
+      const jy = top - 0.25 - links * len;
+      const weight = w.createCircle(x, jy - r, r, { density: 4, restitution: 0.1 });
+      w.createRevoluteJoint(prev, weight, x, jy);
+      w.createBox(4, 1.5, 3, 1, { angle: 0.3 });
+    }},
+  ];
+
+  function loadScene(i) {
+    scene = i;
+    world = new World({ gravity: { x: 0, y: -9.81 }, iterations: 14 });
+    world.onPreStep = dt => {
+      if (!grab) return;
+      const b = grab.body;
+      const ax = b.x + grab.lx * b.cos - grab.ly * b.sin, ay = b.y + grab.lx * b.sin + grab.ly * b.cos;
+      const k = 600 * b.mass, c = 2 * Math.sqrt(k * b.mass) * 0.4;
+      const fx = (grab.tx - ax) * k - b.velocityAt(ax, ay).x * c;
+      const fy = (grab.ty - ay) * k - b.velocityAt(ax, ay).y * c;
+      b.applyForce(fx, fy, ax, ay);
+    };
+    world.onBeginContact = m => {
+      for (const p of m.points) sparks.push({ x: p.x, y: p.y, t: 0 });
+      if (sparks.length > 300) sparks.splice(0, sparks.length - 300);
+    };
+    scenes[i].build(world);
+    grab = null;
+    document.getElementById('sceneName').textContent = scenes[i].name;
+    [...document.querySelectorAll('#scenes button')].forEach((el, j) => el.classList.toggle('on', j === i));
+  }
+
+  // ----- UI
+  const sceneBar = document.getElementById('scenes');
+  scenes.forEach((s, i) => {
+    const btn = document.createElement('button');
+    btn.textContent = (i + 1) + '. ' + s.name;
+    btn.onclick = () => { loadScene(i); say('Scene: ' + s.name); };
+    sceneBar.appendChild(btn);
+  });
+
+  function resize() {
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = Math.floor(innerWidth * dpr);
+    canvas.height = Math.floor(innerHeight * dpr);
+    ppm = Math.max(PPM_MIN, Math.min(innerWidth / 34, innerHeight / 22));
+    ox = innerWidth / 2;
+    oy = innerHeight * 0.9;
+  }
+  const toWorld = (sx, sy) => ({ x: (sx - ox) / ppm, y: (oy - sy) / ppm });
+  const toScreen = (x, y) => ({ x: ox + x * ppm, y: oy - y * ppm });
+
+  // ----- input
+  canvas.addEventListener('pointerdown', e => {
+    const p = toWorld(e.clientX, e.clientY);
+    const b = world.queryPoint(p.x, p.y);
+    if (!b || b.type !== 'dynamic') return;
+    const dx = p.x - b.x, dy = p.y - b.y;
+    grab = { body: b, lx: dx * b.cos + dy * b.sin, ly: -dx * b.sin + dy * b.cos, tx: p.x, ty: p.y };
+    canvas.classList.add('grabbing');
+    canvas.setPointerCapture(e.pointerId);
+  });
+  canvas.addEventListener('pointermove', e => {
+    if (!grab) return;
+    const p = toWorld(e.clientX, e.clientY);
+    grab.tx = p.x; grab.ty = p.y;
+  });
+  const release = () => { grab = null; canvas.classList.remove('grabbing'); };
+  canvas.addEventListener('pointerup', release);
+  canvas.addEventListener('pointercancel', release);
+
+  let spawnAt = null;
+  canvas.addEventListener('pointermove', e => { spawnAt = toWorld(e.clientX, e.clientY); });
+
+  function spawn(kind) {
+    if (!spawnAt) spawnAt = { x: 0, y: 12 };
+    const o = { x: spawnAt.x + (Math.random() - 0.5) * 0.2, y: Math.max(spawnAt.y, 1), restitution: 0.3, friction: 0.5 };
+    if (kind === 'c') world.createCircle(o.x, o.y, 0.3 + Math.random() * 0.4, o);
+    if (kind === 'b') world.createBox(o.x, o.y, 0.6 + Math.random() * 0.6, 0.6 + Math.random() * 0.6, { ...o, angle: Math.random() * 3 });
+    if (kind === 't') world.createPolygon(o.x, o.y, [{ x: 0, y: 0.6 }, { x: -0.55, y: -0.4 }, { x: 0.55, y: -0.4 }], { ...o, angle: Math.random() * 3 });
+  }
+
+  window.addEventListener('keydown', e => {
+    if (e.target.tagName === 'INPUT') return;
+    const k = e.key.toLowerCase();
+    if (k === ' ') { paused = !paused; document.getElementById('status').textContent = paused ? 'paused' : 'running'; e.preventDefault(); }
+    else if (k === '.') { stepOnce = true; paused = true; document.getElementById('status').textContent = 'stepping'; }
+    else if (k === 'r') { loadScene(scene); say('Reset'); }
+    else if (k === 'd') { debug = !debug; say('Debug ' + (debug ? 'on' : 'off')); }
+    else if (k === 'c' || k === 'b' || k === 't') spawn(k);
+    else if (k >= '1' && k <= String(scenes.length)) { const i = +k - 1; loadScene(i); say('Scene: ' + scenes[i].name); }
+  });
+  window.addEventListener('resize', resize);
+
+  // ----- rendering
+  function drawBackground(w, h) {
+    const g = ctx.createLinearGradient(0, 0, 0, h);
+    g.addColorStop(0, '#0e1526'); g.addColorStop(1, '#070a12');
+    ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
+    ctx.strokeStyle = 'rgba(120,140,180,.07)'; ctx.lineWidth = 1;
+    const step = ppm;
+    const x0 = ((ox % step) + step) % step, y0 = ((oy % step) + step) % step;
+    ctx.beginPath();
+    for (let x = x0; x < w; x += step) { ctx.moveTo(x, 0); ctx.lineTo(x, h); }
+    for (let y = y0; y < h; y += step) { ctx.moveTo(0, y); ctx.lineTo(w, y); }
+    ctx.stroke();
+  }
+
+  function bodyPath(b, pose) {
+    const c = Math.cos(pose.angle), s = Math.sin(pose.angle);
+    ctx.beginPath();
+    if (b.shape.type === 'circle') {
+      const p = toScreen(pose.x, pose.y);
+      ctx.arc(p.x, p.y, b.shape.radius * ppm, 0, Math.PI * 2);
+      return { cx: p.x, cy: p.y, angleLine: [p.x, p.y, p.x + Math.cos(-pose.angle) * b.shape.radius * ppm, p.y + Math.sin(-pose.angle) * b.shape.radius * ppm] };
+    }
+    const V = b.shape.vertices;
+    let cx = 0, cy = 0;
+    V.forEach((v, i) => {
+      const wx = pose.x + v.x * c - v.y * s, wy = pose.y + v.x * s + v.y * c;
+      const p = toScreen(wx, wy);
+      cx += p.x; cy += p.y;
+      i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y);
+    });
+    ctx.closePath();
+    return { cx: cx / V.length, cy: cy / V.length };
+  }
+
+  function draw() {
+    const w = canvas.width, h = canvas.height;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    drawBackground(innerWidth, innerHeight);
+    const alpha = world.alpha;
+
+    // floor shadow line
+    const floorY = toScreen(0, 0).y;
+    ctx.fillStyle = 'rgba(0,0,0,.35)';
+    ctx.fillRect(0, floorY, innerWidth, 3);
+
+    // joints first
+    ctx.strokeStyle = 'rgba(200,210,230,.45)'; ctx.lineWidth = 2;
+    for (const j of world.joints) {
+      const pa = Physics.World.renderPose(j.bodyA, alpha), pb = Physics.World.renderPose(j.bodyB, alpha);
+      const aw = toScreen(pa.x, pa.y), bw = toScreen(pb.x, pb.y);
+      ctx.beginPath(); ctx.moveTo(aw.x, aw.y); ctx.lineTo(bw.x, bw.y); ctx.stroke();
+    }
+
+    for (const b of world.bodies) {
+      const pose = World.renderPose(b, alpha);
+      const info = bodyPath(b, pose);
+      const shadowX = info.cx + 4, shadowY = info.cy + 6;
+      ctx.save();
+      ctx.globalAlpha = b.awake || b.type !== 'dynamic' ? 1 : 0.55;
+      ctx.shadowColor = 'rgba(0,0,0,.45)'; ctx.shadowBlur = 10; ctx.shadowOffsetY = 4;
+      const base = b.type === 'static' ? '#3b4660' : colorOf(b);
+      ctx.fillStyle = base; ctx.globalAlpha *= b.type === 'static' ? 1 : 0.85;
+      ctx.fill();
+      ctx.restore();
+      ctx.lineWidth = 1.5; ctx.strokeStyle = b.type === 'static' ? '#56627e' : 'rgba(255,255,255,.35)';
+      bodyPath(b, pose); ctx.stroke();
+      if (b.shape.type === 'circle' && info.angleLine) {
+        ctx.beginPath(); ctx.moveTo(info.angleLine[0], info.angleLine[1]); ctx.lineTo(info.angleLine[2], info.angleLine[3]);
+        ctx.strokeStyle = 'rgba(0,0,0,.35)'; ctx.stroke();
+      }
+      if (grab && grab.body === b) {
+        ctx.strokeStyle = '#fff'; ctx.lineWidth = 1;
+        const t = toScreen(grab.tx, grab.ty), a = toScreen(pose.x, pose.y);
+        ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(t.x, t.y); ctx.stroke();
+      }
+    }
+
+    // contact-begin sparks
+    for (let i = sparks.length - 1; i >= 0; i--) {
+      const s = sparks[i]; s.t += 1 / 60;
+      if (s.t > 0.3) { sparks.splice(i, 1); continue; }
+      const p = toScreen(s.x, s.y), r = 2 + s.t * 30;
+      ctx.globalAlpha = 1 - s.t / 0.3;
+      ctx.beginPath(); ctx.arc(p.x, p.y, r * 0.25, 0, Math.PI * 2);
+      ctx.fillStyle = '#ffe9a6'; ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+
+    if (debug) {
+      for (const c of world.contacts) {
+        for (const p of c.points) {
+          const q = toScreen(p.x, p.y);
+          ctx.fillStyle = '#ff4d6d';
+          ctx.beginPath(); ctx.arc(q.x, q.y, 3, 0, Math.PI * 2); ctx.fill();
+          const n = toScreen(p.x + c.normal.x * 0.4, p.y + c.normal.y * 0.4);
+          ctx.strokeStyle = '#ff4d6d'; ctx.lineWidth = 1.5;
+          ctx.beginPath(); ctx.moveTo(q.x, q.y); ctx.lineTo(n.x, n.y); ctx.stroke();
+        }
+      }
+      for (const b of world.bodies) {
+        if (b.type !== 'dynamic') continue;
+        const p = toScreen(b.x, b.y), v = toScreen(b.x + b.vx * 0.1, b.y + b.vy * 0.1);
+        ctx.strokeStyle = '#8be9a8'; ctx.lineWidth = 1.5;
+        ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(v.x, v.y); ctx.stroke();
+        if (!b.awake) { ctx.fillStyle = '#8a96ab'; ctx.fillText('zz', p.x + 8, p.y - 8); }
+      }
+    }
+  }
+
+  // ----- main loop with smoothed HUD
+  let last = performance.now(), fpsAcc = 0, fpsFrames = 0, fpsShown = 0, hudTimer = 0;
+  function frame(now) {
+    const dt = Math.min(0.05, (now - last) / 1000);
+    last = now;
+
+    if (!paused || stepOnce) {
+      const t0 = performance.now();
+      if (stepOnce) { world.step(world.fixedDt); world.alpha = 0; stepOnce = false; }
+      else world.update(dt);
+      lastStepMs = performance.now() - t0;
+    }
+
+    draw();
+
+    fpsAcc += dt; fpsFrames++;
+    hudTimer += dt;
+    if (fpsAcc >= 0.5) { fpsShown = Math.round(fpsFrames / fpsAcc); fpsAcc = 0; fpsFrames = 0; }
+    if (hudTimer >= 0.2) {
+      hudTimer = 0;
+      const awake = world.bodies.filter(b => b.type === 'dynamic' && b.awake).length;
+      const dyn = world.bodies.filter(b => b.type === 'dynamic').length;
+      document.getElementById('fps').textContent = fpsShown;
+      document.getElementById('stepMs').textContent = lastStepMs.toFixed(2) + ' ms';
+      document.getElementById('bodies').textContent = world.bodies.length;
+      document.getElementById('awake').textContent = awake + ' / ' + (dyn - awake);
+      document.getElementById('contacts').textContent = world.contacts.length;
+      document.getElementById('energy').textContent = world.getKineticEnergy().toFixed(1) + ' J';
+    }
+    requestAnimationFrame(frame);
+  }
+
+  resize();
+  loadScene(0);
+  requestAnimationFrame(t => { last = t; frame(t); });
+  window.__bloxz = { get world() { return world; }, loadScene, scenes };
+})();
+</script>
+</body>
+</html>
