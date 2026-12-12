@@ -4,6 +4,8 @@
 
 BloxZ is a browser-based multiplayer game platform featuring 3D gameplay, obstacle challenges, player interaction, and an in-game virtual currency called **BuxZ**.
 
+**Your Might be getting this page if All there servers our down, index.html file is missing**
+
 Built and developed by **Pixlect Studio**.
 
 ## Latest Update

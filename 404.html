@@ -1,4 +1,195 @@
-<DOCTYPE html>
-  <html>
-    <h1>Game is Undermaintainnce or not found retry later..</h1>
-  </html>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>404 · BloxZ</title>
+<meta name="robots" content="noindex">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0;background:#0d0f15;color:#fff;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+body{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px 16px;gap:22px;overflow-x:hidden;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+header{text-align:center}
+h1{font-size:clamp(64px,16vw,120px);line-height:1;margin:0;letter-spacing:4px;font-weight:900;background:linear-gradient(180deg,#fff,#8a93a8);-webkit-background-clip:text;background-clip:text;color:transparent}
+h2{margin:6px 0 0;font-size:clamp(20px,4.6vw,30px);font-weight:800}
+header p{margin:6px 0 0;color:#aab1c3;font-size:clamp(15px,3.6vw,19px);font-weight:600}
+#wrap{width:100%;max-width:760px}
+canvas{display:block;width:100%;border-radius:14px;background:#141824;border:1px solid #262b3a;box-shadow:0 10px 40px rgba(0,0,0,.45);outline:none}
+.hint{margin:10px 0 0;text-align:center;color:#6f778c;font-size:13px;font-weight:600}
+</style>
+</head>
+<body>
+<header>
+ <h1>404</h1>
+ <h2>BloxZ's Servers are down</h2>
+ <p>Or it is being updated ..</p>
+</header>
+<div id="wrap">
+ <canvas id="c" tabindex="0" role="img" aria-label="Mini game: jump over the red lines. Press space, up arrow, or tap to jump."></canvas>
+ <p class="hint">Space / ↑ / tap to jump over the red lines</p>
+</div>
+
+<script>
+/* If this page is served from any other address (e.g. GitHub Pages when index.html is missing),
+   send people to the official 404 page. Never loops on the official page, and a local file
+   or "?stay" shows the page as is. */
+(function(){
+ var TARGET='https://www.bloxz.pixlect-studios.com/404.html';
+ try{
+  var h=location.hostname.toLowerCase();
+  if(location.protocol==='file:'||/[?&]stay\b/.test(location.search))return;
+  if(h==='www.bloxz.pixlect-studios.com')return;
+  location.replace(TARGET);
+ }catch(e){}
+})();
+
+/* ===================== RED LINE RUNNER ===================== */
+(function(){
+ const cv=document.getElementById('c'),ctx=cv.getContext('2d');
+ const W=720,H=220,GY=176;               // logical size, ground line
+ const G=2000,JV=-690;                   // gravity, jump velocity (px/s)
+ let dpr=1;
+ function fit(){dpr=Math.min(window.devicePixelRatio||1,3);const w=cv.clientWidth||W;cv.width=Math.round(w*dpr);cv.height=Math.round(w*(H/W)*dpr);cv.style.height='auto'}
+ addEventListener('resize',fit);fit();
+
+ let hi=0;try{hi=+localStorage.getItem('bloxz-404-hi')||0}catch(e){}
+ const rnd=(a,b)=>a+Math.random()*(b-a);
+
+ const P={x:78,y:GY,vy:0,w:26,h:42,air:false,ph:0};
+ let state='ready',t=0,speed=300,score=0,dist=0,obs=[],nextGap=420,parts=[],flash=0,shake=0;
+ const stars=Array.from({length:42},()=>({x:rnd(0,W),y:rnd(8,GY-60),s:rnd(.6,1.8),p:rnd(0,6.28),v:rnd(.02,.06)}));
+ const hills=Array.from({length:7},(_,i)=>({x:i*130+rnd(0,40),w:rnd(60,110),h:rnd(26,62)}));
+ const dashes=Array.from({length:18},(_,i)=>({x:i*48+rnd(0,20),w:rnd(6,22),y:GY+8+rnd(0,26)}));
+
+ function reset(){obs=[];parts=[];speed=300;score=0;dist=0;nextGap=520;P.y=GY;P.vy=0;P.air=false;shake=0;flash=0}
+ function start(){reset();state='run'}
+ function jump(){
+  if(state==='ready'){start();}
+  if(state==='over'){if(t-overAt>.35)start();else return}
+  if(state==='run'&&!P.air){P.vy=JV;P.air=true;burst(P.x+P.w/2,GY,6,'#9fb0d8')}
+ }
+ function release(){if(state==='run'&&P.air&&P.vy<-260)P.vy=-260}   // short hop when released early
+ let overAt=0;
+
+ function burst(x,y,n,c){for(let i=0;i<n;i++)parts.push({x,y,vx:rnd(-90,90),vy:rnd(-160,-30),l:rnd(.25,.55),m:.55,c})}
+
+ addEventListener('keydown',e=>{if(e.code==='Space'||e.code==='ArrowUp'||e.code==='KeyW'){e.preventDefault();if(!e.repeat)jump()}});
+ addEventListener('keyup',e=>{if(e.code==='Space'||e.code==='ArrowUp'||e.code==='KeyW')release()});
+ cv.addEventListener('pointerdown',e=>{e.preventDefault();jump()});
+ addEventListener('pointerup',release);
+
+ function spawn(){
+  const n=Math.random()<.5?1:(Math.random()<.65?2:3),group=[];let x=W+30;
+  for(let i=0;i<n;i++){const w=rnd(6,10),h=rnd(26,56);group.push({x,w,h});x+=w+rnd(10,16)}
+  group.forEach(o=>obs.push(o));
+  const jumpDist=speed*(2*-JV/G);                 // how far we travel in one jump
+  nextGap=jumpDist*rnd(1.05,1.6)+ (x-(W+30));
+ }
+
+ function update(dt){
+  t+=dt;
+  stars.forEach(s=>s.p+=s.v);
+  if(state!=='run'){ // idle bob / particles still fade
+   parts.forEach(p=>{p.l-=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=600*dt});parts=parts.filter(p=>p.l>0);
+   if(shake>0)shake=Math.max(0,shake-dt*30);if(flash>0)flash=Math.max(0,flash-dt*2.5);
+   return}
+  speed=Math.min(640,300+dist*.018);
+  dist+=speed*dt;score=Math.floor(dist/9);
+  P.vy+=G*dt;P.y+=P.vy*dt;
+  if(P.y>=GY){P.y=GY;P.vy=0;if(P.air){P.air=false;burst(P.x+P.w/2,GY,5,'#9fb0d8')}}
+  if(!P.air)P.ph+=dt*speed*.045;
+  obs.forEach(o=>o.x-=speed*dt);
+  while(obs.length&&obs[0].x+obs[0].w<-20)obs.shift();
+  nextGap-=speed*dt;
+  if(nextGap<=0)spawn();
+  hills.forEach(h=>{h.x-=speed*dt*.12;if(h.x+h.w<0){h.x=W+rnd(0,80);h.w=rnd(60,110);h.h=rnd(26,62)}});
+  dashes.forEach(d=>{d.x-=speed*dt;if(d.x+d.w<0){d.x=W+rnd(0,40);d.w=rnd(6,22);d.y=GY+8+rnd(0,26)}});
+  parts.forEach(p=>{p.l-=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=600*dt});parts=parts.filter(p=>p.l>0);
+  if(score&&score%100===0&&score!==update.lastMark){update.lastMark=score;flash=1}
+  // collision (slightly forgiving hitboxes)
+  const px=P.x+5,pw=P.w-10,py=P.y-P.h+4,ph=P.h-6;
+  for(const o of obs){
+   const ox=o.x+1,ow=o.w-2,oy=GY-o.h+2;
+   if(px<ox+ow&&px+pw>ox&&py<GY&&py+ph>oy){die();break}
+  }
+ }
+ update.lastMark=0;
+
+ function die(){
+  state='over';overAt=t;shake=8;burst(P.x+P.w/2,P.y-P.h/2,18,'#ff5a5a');
+  if(score>hi){hi=score;try{localStorage.setItem('bloxz-404-hi',String(hi))}catch(e){}}
+ }
+
+ function pad(n){return String(n).padStart(5,'0')}
+
+ function drawPlayer(){
+  const x=P.x,y=P.y,w=P.w;
+  const run=state==='run'&&!P.air,sw=run?Math.sin(P.ph)*7:0;
+  ctx.save();
+  if(state==='over'){ctx.translate(x+w/2,y-P.h/2);ctx.rotate(.35);ctx.translate(-(x+w/2),-(y-P.h/2))}
+  ctx.fillStyle='#000';ctx.globalAlpha=.25;ctx.beginPath();ctx.ellipse(x+w/2,GY+3,w*.7*(P.air?.7:1),3.2,0,0,6.28);ctx.fill();ctx.globalAlpha=1;
+  // legs
+  const lg=(dx,off)=>{ctx.fillStyle='#4c8f4a';ctx.fillRect(x+dx,y-16+(P.air?0:Math.abs(off)*.15),9,16-(P.air?0:Math.abs(off)*.15)-(P.air?(dx<10?4:0):0))};
+  if(P.air){ctx.fillStyle='#4c8f4a';ctx.fillRect(x+4,y-14,9,10);ctx.fillRect(x+13,y-16,9,12)}
+  else{ctx.fillStyle='#4c8f4a';ctx.fillRect(x+4+sw*.4,y-16,9,16);ctx.fillRect(x+13-sw*.4,y-16,9,16)}
+  // torso
+  ctx.fillStyle='#2f7bff';ctx.fillRect(x+2,y-32,w-4,17);
+  // arms
+  ctx.fillStyle='#ffd24a';
+  if(P.air){ctx.fillRect(x-4,y-40,6,13);ctx.fillRect(x+w-2,y-40,6,13)}
+  else{ctx.fillRect(x-3,y-31+sw*.3,6,13);ctx.fillRect(x+w-3,y-31-sw*.3,6,13)}
+  // head
+  ctx.fillStyle='#ffd24a';ctx.fillRect(x+4,y-P.h+2,w-8,12);
+  ctx.fillStyle='#1b1d24';
+  if(state==='over'){ctx.fillRect(x+8,y-P.h+6,2,2);ctx.fillRect(x+15,y-P.h+6,2,2);ctx.fillRect(x+10,y-P.h+11,6,1)}
+  else{ctx.fillRect(x+9,y-P.h+6,2,3);ctx.fillRect(x+16,y-P.h+6,2,3)}
+  ctx.restore();
+ }
+
+ function draw(){
+  const s=cv.width/W;ctx.setTransform(s,0,0,s,0,0);
+  ctx.save();
+  if(shake>0)ctx.translate(rnd(-shake,shake)*.4,rnd(-shake,shake)*.4);
+  // sky shifts a little with score (day/night feel)
+  const k=(Math.sin(dist/4200)+1)/2;
+  const g=ctx.createLinearGradient(0,0,0,GY);g.addColorStop(0,`rgb(${14+k*14|0},${16+k*20|0},${30+k*38|0})`);g.addColorStop(1,`rgb(${30+k*40|0},${26+k*20|0},${54+k*34|0})`);
+  ctx.fillStyle=g;ctx.fillRect(-10,-10,W+20,H+20);
+  stars.forEach(st=>{ctx.globalAlpha=.35+.5*Math.abs(Math.sin(st.p))*(1-k*.5);ctx.fillStyle='#fff';ctx.fillRect(st.x,st.y,st.s,st.s)});ctx.globalAlpha=1;
+  // moon
+  ctx.fillStyle='rgba(255,255,255,.12)';ctx.beginPath();ctx.arc(620,46,22,0,6.28);ctx.fill();
+  // hills
+  ctx.fillStyle='#1a1f31';hills.forEach(h=>{ctx.beginPath();ctx.moveTo(h.x,GY);ctx.lineTo(h.x+h.w/2,GY-h.h);ctx.lineTo(h.x+h.w,GY);ctx.fill()});
+  // ground
+  ctx.fillStyle='#1d2335';ctx.fillRect(-10,GY,W+20,H-GY+10);
+  ctx.fillStyle='#8f9ab8';ctx.fillRect(-10,GY,W+20,2);
+  ctx.fillStyle='#46506b';dashes.forEach(d=>ctx.fillRect(d.x,d.y,d.w,2));
+  // red lines (with glow)
+  obs.forEach(o=>{
+   ctx.save();ctx.shadowColor='#ff2d2d';ctx.shadowBlur=12;ctx.fillStyle='#ff2d2d';ctx.fillRect(o.x,GY-o.h,o.w,o.h);ctx.restore();
+   ctx.fillStyle='#ff9a9a';ctx.fillRect(o.x+1,GY-o.h,2,o.h);
+  });
+  drawPlayer();
+  parts.forEach(p=>{ctx.globalAlpha=Math.max(0,p.l/p.m);ctx.fillStyle=p.c;ctx.fillRect(p.x,p.y,3,3)});ctx.globalAlpha=1;
+  ctx.restore();
+  // HUD
+  ctx.font='700 16px ui-monospace,Menlo,Consolas,monospace';ctx.textAlign='right';
+  ctx.fillStyle='#7f89a6';ctx.fillText('HI '+pad(hi),W-96,26);
+  ctx.fillStyle=flash>0?'#fff':'#d6dcef';ctx.fillText(pad(score),W-16,26);
+  if(flash>0){ctx.fillStyle=`rgba(255,255,255,${flash*.12})`;ctx.fillRect(0,0,W,H)}
+  ctx.textAlign='center';
+  if(state==='ready'){ctx.fillStyle='#e8ecf8';ctx.font='700 18px system-ui,sans-serif';ctx.fillText('Press Space or tap to start',W/2,86);ctx.font='600 13px system-ui,sans-serif';ctx.fillStyle='#8b94ae';ctx.fillText('Jump over the red lines',W/2,108)}
+  if(state==='over'){ctx.fillStyle='#fff';ctx.font='800 26px system-ui,sans-serif';ctx.fillText('GAME OVER',W/2,82);ctx.font='600 14px system-ui,sans-serif';ctx.fillStyle='#aab3cc';ctx.fillText('Press Space or tap to try again',W/2,106)}
+ }
+
+ let last=performance.now(),acc=0;
+ function frame(now){
+  let dt=(now-last)/1000;last=now;if(dt>.1)dt=.1;acc+=dt;
+  while(acc>=1/120){update(1/120);acc-=1/120}
+  draw();requestAnimationFrame(frame)}
+ document.addEventListener('visibilitychange',()=>{last=performance.now()});
+ requestAnimationFrame(frame);
+ window.__runner={get state(){return state},get score(){return score},obs:()=>obs,P,jump};
+})();
+</script>
+</body>
+</html>
