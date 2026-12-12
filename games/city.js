@@ -1,9 +1,10 @@
 /* ===== BLOX CITY — open-world crime sandbox =====
-   Plug-in game for BloxZ: registers itself in BZX (game loop hooks) and GAMES (library).
+   Plug-in game for BloxZ: registers through games/kit.js (TYC plug-in protocol + GAMES library).
    Walk the streets, jack any car (E), run delivery jobs, grab cash, and shake off the police. */
 (function(){
 'use strict';
-if(typeof BZX==='undefined'||typeof THREE==='undefined')return;
+if(typeof BZK==='undefined'||typeof THREE==='undefined')return;
+const TXL={tex:BZK.tex},shake=BZK.shake;
 
 const P=56,NR=3,RW=14,LO=3.4,E=NR*P+RW/2,LOOK=10;
 const g=new THREE.Group();g.visible=false;scene.add(g);
@@ -42,7 +43,7 @@ walk.push(colBox(0,0,460,460,4));walk[0].bot=-4;walk[0].top=0;walk[0].by=0;walk[
 const DIST=['Westside','Old Town','Harbor','Midtown','Downtown','Uptown'];
 const parks=new Set(['0,4','2,1','4,3','5,0','1,5']);
 const treeSpots=[],lampSpots=[];
-const swMat=mat(0xb9bdc4,{map:TXL.tex('stone',6)}),plotMat=mat(0x9aa0a8,{map:TXL.tex('plate',5)}),parkMat=mat(0x7fbf5c,{map:TXL.tex('grass',6)});
+const swMat=mat(0xc3c7cd,{map:TXL.tex('sidewalk',10)}),plotMat=mat(0x9aa0a8,{map:TXL.tex('plate',5)}),parkMat=mat(0x7fbf5c,{map:TXL.tex('grass',6)});
 for(let bi=0;bi<6;bi++)for(let bj=0;bj<6;bj++){
  const cx=(bi-2.5)*P,cz=(bj-2.5)*P,park=parks.has(bi+','+bj);
  const sw=new THREE.Mesh(boxGeo,swMat);sw.scale.set(42,.16,42);sw.position.set(cx,.0,cz);sw.receiveShadow=true;g.add(sw);
@@ -85,7 +86,14 @@ for(let bi=0;bi<6;bi++)for(let bj=0;bj<6;bj++){
  for(const [x,z,w,d] of [[0,-E-2,E*2+8,2],[0,E+2,E*2+8,2],[-E-2,0,2,E*2+8],[E+2,0,2,E*2+8]]){const m=new THREE.Mesh(boxGeo,wm);m.scale.set(w,3,d);m.position.set(x,1.5,z);g.add(m);const b=colBox(x,z,w/2,d/2,3);blds.push(b);walk.push(b)}
 }
 /* hospital + police station markers (respawn points) */
-const HOSP={x:-2.5*P+21+3,z:-.5*P},COPS={x:2.5*P-21-3,z:.5*P};
+const HOSP={x:-2.5*P+21+3,z:-.5*P},COPS={x:2.5*P-21-3,z:.5*P},SHOP={x:.5*P,z:-2*P};
+/* landmarks: big floating signs + a drive-in repair shop */
+function sign(txt,col,x,y,z){if(!(window.TYH&&TYH.mkLabel))return null;const s=TYH.mkLabel(txt,14,3.2,120,'#fff',col);s.position.set(x,y,z);g.add(s);return s}
+sign('🏥 HOSPITAL','rgba(200,40,60,.9)',HOSP.x-6,26,HOSP.z);
+sign('🚓 POLICE HQ','rgba(30,70,200,.9)',COPS.x+6,26,COPS.z);
+sign('🔧 REPAIR · $75','rgba(255,150,0,.92)',SHOP.x,9.2,SHOP.z);
+{const pad=new THREE.Mesh(boxGeo,new THREE.MeshBasicMaterial({color:0xff9800,transparent:true,opacity:.55}));pad.scale.set(9,.05,9);pad.position.set(SHOP.x,.06,SHOP.z);g.add(pad);
+ const fr=mat(0x37474f);for(const sz of [-1,1]){const p=new THREE.Mesh(boxGeo,fr);p.scale.set(.6,6.5,.6);p.position.set(SHOP.x,3.25,SHOP.z+sz*7.6);g.add(p)}const top=new THREE.Mesh(boxGeo,fr);top.scale.set(1.2,.8,15.8);top.position.set(SHOP.x,6.6,SHOP.z);g.add(top)}
 
 /* ---------- cars ---------- */
 function mkCar(kind){
@@ -130,8 +138,8 @@ function puff(x,y,z,col,n,sp,life,size){for(let i=0;i<n;i++){let f=fx.find(k=>!k
 /* ---------- HUD ---------- */
 document.head.insertAdjacentHTML('beforeend',`<style>
 #bzCity{position:fixed;inset:0;pointer-events:none;z-index:5;display:none;font-family:system-ui,Segoe UI,sans-serif}
-#bzCity #bzcMap{position:absolute;left:14px;right:auto;top:14px;width:170px;height:170px;border-radius:14px;border:3px solid rgba(255,255,255,.85);box-shadow:0 6px 24px rgba(0,0,0,.45);background:#1b222c}
-#bzcSide{position:absolute;left:14px;top:194px;width:176px;text-align:left;background:rgba(10,12,18,.55);padding:8px 10px;border-radius:12px;box-sizing:border-box}
+#bzCity #bzcMap{position:absolute;left:14px;right:auto;top:58px;width:170px;height:170px;border-radius:14px;border:3px solid rgba(255,255,255,.85);box-shadow:0 6px 24px rgba(0,0,0,.45);background:#1b222c}
+#bzcSide{position:absolute;left:14px;top:238px;width:176px;text-align:left;background:rgba(10,12,18,.55);padding:8px 10px;border-radius:12px;box-sizing:border-box}
 #bzcCash{font:900 30px/1 system-ui,sans-serif;color:#5dff9b;text-shadow:0 2px 0 #0a3a1e,0 0 12px rgba(0,0,0,.6)}
 #bzcStars{font-size:22px;letter-spacing:2px;color:rgba(255,255,255,.28);text-shadow:0 2px 4px rgba(0,0,0,.7);margin-top:2px}#bzcStars b{color:#ffd400}
 #bzcStars.flash b{animation:bzcBlink .5s steps(2) infinite}@keyframes bzcBlink{50%{opacity:.25}}
@@ -141,12 +149,15 @@ document.head.insertAdjacentHTML('beforeend',`<style>
 #bzcMis small{display:block;font-weight:600;opacity:.75;font-size:12px}
 #bzcBig{position:absolute;left:0;right:0;top:34%;text-align:center;font:900 64px/1 Impact,system-ui,sans-serif;letter-spacing:3px;opacity:0;transition:opacity .3s;text-shadow:0 4px 0 rgba(0,0,0,.55),0 0 30px rgba(0,0,0,.5)}
 #bzcBig small{display:block;font:800 18px system-ui,sans-serif;letter-spacing:1px;margin-top:10px;color:#fff}
-#bzcBtns{position:absolute;right:16px;bottom:180px;display:none;flex-direction:column;gap:10px;pointer-events:auto}
-#bzcBtns button{padding:14px 18px;border-radius:14px;border:0;font-weight:900;font-size:14px;color:#0b1a12;background:#ffd400;box-shadow:0 6px 20px rgba(0,0,0,.45)}
+#bzcSpd{position:absolute;right:22px;bottom:70px;width:118px;height:118px;border-radius:50%;background:radial-gradient(circle at 50% 40%,rgba(30,34,48,.9),rgba(8,10,16,.88));border:3px solid rgba(255,255,255,.18);box-shadow:0 8px 26px rgba(0,0,0,.5);display:none;text-align:center;color:#fff}
+#bzcSpd b{display:block;font:900 38px/1 system-ui,sans-serif;margin-top:30px}#bzcSpd small{font-weight:700;font-size:12px;opacity:.7}
+#bzcSpd i{position:absolute;left:18px;right:18px;bottom:20px;height:6px;border-radius:4px;background:rgba(255,255,255,.12);overflow:hidden}#bzcSpd u{display:block;height:100%;width:0;background:linear-gradient(90deg,#4fc3f7,#00e5ff)}
+#bzcPrompt{position:absolute;left:50%;bottom:120px;transform:translateX(-50%);background:rgba(10,12,18,.82);color:#fff;padding:9px 18px;border-radius:12px;font-weight:800;font-size:15px;display:none;white-space:nowrap}#bzcPrompt kbd{background:#ffd400;color:#111;border-radius:5px;padding:1px 7px;margin-right:6px;font-weight:900}
+body.menu #bzCity{display:none!important}
 </style>`);
-document.body.insertAdjacentHTML('beforeend',`<div id="bzCity"><canvas id="bzcMap" width="170" height="170"></canvas><div id="bzcSide"><div id="bzcCash">$0</div><div id="bzcStars"></div><div class="bzcBar" title="Health"><i id="bzcHp"></i></div><div class="bzcBar" id="bzcCarBar" title="Car"><i id="bzcCarHp"></i></div></div><div id="bzcMis"></div><div id="bzcBig"></div><div id="bzcBtns"><button id="bzcE">ENTER CAR</button><button id="bzcF">PUNCH</button></div></div>`);
-const H={root:$('bzCity'),map:$('bzcMap'),cash:$('bzcCash'),stars:$('bzcStars'),hp:$('bzcHp'),carHp:$('bzcCarHp'),carBar:$('bzcCarBar'),mis:$('bzcMis'),big:$('bzcBig'),btns:$('bzcBtns'),e:$('bzcE'),f:$('bzcF')};
-let tapE=false,tapF=false;H.e.onclick=()=>tapE=true;H.f.onclick=()=>tapF=true;
+document.body.insertAdjacentHTML('beforeend',`<div id="bzCity"><canvas id="bzcMap" width="170" height="170"></canvas><div id="bzcSide"><div id="bzcCash">$0</div><div id="bzcStars"></div><div class="bzcBar" title="Health"><i id="bzcHp"></i></div><div class="bzcBar" id="bzcCarBar" title="Car"><i id="bzcCarHp"></i></div></div><div id="bzcMis"></div><div id="bzcBig"></div><div id="bzcSpd"><b>0</b><small>km/h</small><i><u></u></i></div><div id="bzcPrompt"></div></div>`);
+const H={root:$('bzCity'),map:$('bzcMap'),cash:$('bzcCash'),stars:$('bzcStars'),hp:$('bzcHp'),carHp:$('bzcCarHp'),carBar:$('bzcCarBar'),mis:$('bzcMis'),big:$('bzcBig'),spd:$('bzcSpd'),prompt:$('bzcPrompt')};
+let tapE=false,tapF=false;
 addEventListener('keydown',e=>{if(game==='city'&&state==='play'&&e.code==='KeyF'&&!e.repeat)tapF=true});
 // static minimap base
 const mapBase=document.createElement('canvas');mapBase.width=mapBase.height=170;
@@ -167,7 +178,7 @@ function reset(){
  let saved=0;try{saved=+localStorage.getItem('blox-city-cash')||0}catch(e){}
  C={cash:saved,stars:0,heat:0,lost:0,hp:100,car:null,near:null,mission:null,mT:0,pickAt:sideSpot(40),bust:0,ko:0,t:0,cool:0,sirenT:0,lastPedHit:0,punch:0,msgT:0};
  vgWalk(true,walk);cpIdx=0;
- px=HOSP.x+4;py=.05;pz=HOSP.z;vx=vy=vz=0;standing=null;ground_=false;yaw=-Math.PI/2;pitch=.28;dist=13;zoomT=13;camInit=false;camSnapShadow=true;av.position.set(px,py,pz);av.visible=true;
+ BZK.spawn(HOSP.x+4,.05,HOSP.z,-Math.PI/2,13);pitch=.28;
  cars.forEach(c=>{if(c.kind==='police'){c.mode='off';c.m.g.visible=false;return}c.mode='ai';c.hp=100;c.m.g.visible=true;c.kx=c.kz=0;tint(c,false);randLane(c)});
  // a couple of parked rides right next to the spawn
  [cars[0],cars[1]].forEach((c,i)=>{c.mode='parked';c.x=HOSP.x+7;c.z=HOSP.z-3+i*9;c.h=0;c.v=0});
@@ -175,8 +186,7 @@ function reset(){
  cash.forEach(c=>{c.on=false;c.m.visible=false});cashSpots.forEach(([x,z])=>addCash(x,z,50,false));
  fx.forEach(f=>{f.on=false;f.m.visible=false});
  mkPick.position.set(C.pickAt.x,0,C.pickAt.z);mkPick.visible=true;mkDrop.visible=false;
- $('hint').innerHTML='<span class="panel"><kbd>WASD</kbd> walk / drive · <kbd>E</kbd> enter / exit car · <kbd>F</kbd> punch · <kbd>Shift</kbd> sprint / boost · <kbd>Space</kbd> jump / handbrake · <kbd>Esc</kbd> pause</span>';
- H.big.style.opacity=0;
+ H.big.style.opacity=0;H.root.style.display='block';
  toast('🏙️ Welcome to BLOX CITY — find the yellow marker for work');
  hud();
 }
@@ -244,7 +254,7 @@ function enterCar(c){
  c.mode='player';C.car=c;vgWalk(false);c.vx=Math.sin(c.h)*Math.max(0,c.v||0);c.vz=Math.cos(c.h)*Math.max(0,c.v||0);c.v=0;c.boost=100;
  beep(300,600,.12,'triangle',.05);toast(c.kind==='police'?'🚓 Police cruiser — try not to get caught':c.kind==='taxi'?'🚕 Taxi acquired':'🚗 Car jacked! E to get out');
 }
-function exitCar(){const c=C.car;if(!c)return;C.cam=null;camInit=false;c.mode=c.hp<=0?'wreck':'parked';c.kx=c.vx*.6;c.kz=c.vz*.6;C.car=null;vgWalk(true,walk);
+function exitCar(){const c=C.car;if(!c)return;C.cam=null;BZK.engine(false);c.mode=c.hp<=0?'wreck':'parked';c.kx=c.vx*.6;c.kz=c.vz*.6;C.car=null;vgWalk(true,walk);
  const lx=-Math.cos(c.h),lz=Math.sin(c.h);px=c.x+lx*2.8;pz=c.z+lz*2.8;py=.05;vx=vz=vy=0;standing=null;ground_=false;
  const o={x:px,z:pz};bldPush(o,.6);px=o.x;pz=o.z;av.position.set(px,py,pz);av.visible=true;yaw=c.h+Math.PI;
 }
@@ -278,7 +288,7 @@ function arrested(){const lose=Math.floor(C.cash*.15);C.cash-=lose;saveCash();bi
 function respawnAt(s){if(C.car){const c=C.car;exitCar();c.vx=c.vz=0}
  C.hp=100;C.stars=0;C.heat=0;C.bust=0;police.forEach(c=>{c.mode='off';c.m.g.visible=false});
  if(C.mission){C.mission=null;mkDrop.visible=false;C.pickAt=sideSpot(40);mkPick.position.set(C.pickAt.x,0,C.pickAt.z);mkPick.visible=true}
- px=s.x;pz=s.z;py=.05;vx=vy=vz=0;standing=null;camInit=false;av.position.set(px,py,pz);}
+ px=s.x;pz=s.z;py=.05;vx=vy=vz=0;standing=null;av.position.set(px,py,pz);}
 
 /* ---------- missions ---------- */
 function startJob(){const d=sideSpot(130);const dd=Math.hypot(d.x-px,d.z-pz);C.mission={x:d.x,z:d.z,t:Math.round(dd/14+16),name:pick(JOBS),pay:Math.round(120+dd*1.2)};mkPick.visible=false;mkDrop.position.set(d.x,0,d.z);mkDrop.visible=true;bigText('NEW JOB',C.mission.name,'#ffd400');beep(500,900,.2,'triangle',.06)}
@@ -300,7 +310,7 @@ function step2(dt){
   if(e&&near)enterCar(near);
   else{step(dt);
    if(fp){C.punch=.25;armR.rotation.x=-1.6;let best=null,bd2=2.8;for(const p of peds){if(p.state!=='walk')continue;const [x,z]=pedPos(p);const d=Math.hypot(x-px,z-pz);if(d<bd2){bd2=d;best=p}}
-    beep(220,120,.08,'square',.04);if(best){const [x,z]=pedPos(best);koPed(best,(x-px)*4,(z-pz)*4,6);addHeat(.6,'assault')}}
+    beep(220,120,.08,'square',.04);if(best){const [x,z]=pedPos(best);koPed(best,(x-px)*4,(z-pz)*4,6);addHeat(.6,'assault');for(const q of peds)if(q!==best&&Math.hypot(q.cx-best.cx,q.cz-best.cz)<1)q.panic=4}}
    if(C.punch>0){C.punch-=dt;armR.rotation.x=-1.6}
    if(C.stars===0)C.hp=Math.min(100,C.hp+dt*2)}
  }
@@ -326,7 +336,11 @@ function step2(dt){
  if(C.ko>0)C.ko-=dt;
  // pedestrians
  for(const p of peds){
-  if(p.state==='walk'){p.t+=p.sp*dt;const [x,z,side]=pedPos(p);p.g.position.set(x,0,z);const dirs=[[1,0],[0,1],[-1,0],[0,-1]][side];const s=Math.sign(p.sp);p.g.rotation.y=Math.atan2(dirs[0]*s,dirs[1]*s);
+  if(p.state==='walk'){
+   // pedestrians panic and run when a fast car comes close, or after a fight nearby
+   if(C.car){const c=C.car,sp=Math.hypot(c.vx,c.vz);const [x0,z0]=pedPos(p);if(sp>12&&Math.hypot(c.x-x0,c.z-z0)<10)p.panic=2.5}
+   if(p.panic>0)p.panic-=dt;
+   p.t+=p.sp*dt*(p.panic>0?3.2:1);const [x,z,side]=pedPos(p);p.g.position.set(x,0,z);const dirs=[[1,0],[0,1],[-1,0],[0,-1]][side];const s=Math.sign(p.sp);p.g.rotation.y=Math.atan2(dirs[0]*s,dirs[1]*s);
    const sw=Math.sin(C.t*8+p.t)*.6;p.l1.rotation.x=sw;p.l2.rotation.x=-sw;p.a1.rotation.x=-sw;p.a2.rotation.x=sw;
    if(C.car){const c=C.car,sp=Math.hypot(c.vx,c.vz);if(sp>5&&Math.hypot(c.x-x,c.z-z)<2.2){koPed(p,c.vx*.9,c.vz*.9,sp*.5);if(C.t-C.lastPedHit>1.5){addHeat(1,'hit a pedestrian');C.lastPedHit=C.t}}}}
   else{p.ko-=dt;if(p.y>0||p.vy>0){p.vy-=30*dt;p.y=Math.max(0,p.y+p.vy*dt);const o={x:p.g.position.x+p.kx*dt,z:p.g.position.z+p.kz*dt};bldPush(o,.5);p.g.position.set(o.x,p.y+.3,o.z);p.g.rotation.x+=dt*9;p.kx*=Math.exp(-dt);p.kz*=Math.exp(-dt)}
@@ -343,6 +357,12 @@ function step2(dt){
  else{C.mission.t-=dt;if(Math.hypot(ox-C.mission.x,oz-C.mission.z)<5)endJob(true);else if(C.mission.t<=0)endJob(false)}
  if(C.msgT>0)C.msgT-=dt;
  mkPick.rotation.y+=dt;mkDrop.rotation.y+=dt;
+ // repair shop
+ if(C.car&&Math.hypot(C.car.x-SHOP.x,C.car.z-SHOP.z)<5){const c=C.car;if(c.hp<100&&!C.inShop){C.inShop=true;
+   if(C.cash>=75){C.cash-=75;saveCash();c.hp=100;tint(c,false);bigText('REPAIRED','-$75 · good as new','#ffb74d');beep(500,1000,.25,'triangle',.05)}else toast('🔧 Repairs cost $75 — go earn some cash','rgba(200,120,0,.92)')}}
+ else C.inShop=false;
+ // engine hum
+ if(C.car)BZK.engine(state==='play',spd,!!(keys.ShiftLeft||keys.ShiftRight));else BZK.engine(false);
  // wanted system
  if(C.stars>0){spawnPolice();const pd=Math.min(...police.filter(c=>c.mode==='police').map(c=>Math.hypot(c.x-ox,c.z-oz)),1e9);
   if(pd>60){C.lost+=dt;if(C.lost>8+C.stars*3){C.stars--;C.heat=C.stars;C.lost=0;toast(C.stars?'Wanted level down to '+C.stars:'😎 You lost the cops','rgba(0,120,200,.9)')}}else C.lost=0;
@@ -373,29 +393,35 @@ function hud(spd){
  H.hp.style.width=clamp(C.hp,0,100)+'%';H.carBar.style.display=C.car?'block':'none';if(C.car)H.carHp.style.width=clamp(C.car.hp,0,100)+'%';
  H.mis.style.display='block';
  H.mis.innerHTML=C.mission?C.mission.name+' — <span style="color:'+(C.mission.t<10?'#ff6b6b':'#5dff9b')+'">'+Math.ceil(C.mission.t)+'s</span><small>Follow the green arrow · pays $'+C.mission.pay+'</small>':(C.bust>0?'<span style="color:#64b5ff">🚓 Police closing in — MOVE!</span>':'Drive into the <span style="color:#ffd400">yellow marker</span> to start a job<small>Grab 💵 cash around town · E steals any car · F punches</small>');
- const touch=typeof tcOn==='function'&&tcOn();H.btns.style.display=touch?'flex':'none';if(touch){H.e.textContent=C.car?'EXIT CAR':'ENTER CAR';H.e.style.opacity=(C.car||C.near)?1:.45;H.f.style.display=C.car?'none':'block'}
+ H.spd.style.display=C.car?'block':'none';
+ if(C.car){const kmh=Math.round(Math.abs(spd||0)*3.6);H.spd.firstChild.textContent=kmh;H.spd.querySelector('u').style.width=clamp(C.car.boost||0,0,100)+'%'}
+ const pr=!C.car&&C.near?'<kbd>E</kbd>'+(C.near.kind==='police'?'Steal the police cruiser 🚨':C.near.mode==='ai'?'Carjack this ride':'Get in'):'';
+ if(H.prompt._h!==pr){H.prompt._h=pr;H.prompt.innerHTML=pr;H.prompt.style.display=pr?'block':'none'}
  drawMap(ox,oz);
 }
 function drawMap(ox,oz){const x=H.map.getContext('2d'),k=170/(E*2+8),tm=v=>(v+E+4)*k;x.drawImage(mapBase,0,0);
  const dot=(X,Z,c,r)=>{x.fillStyle=c;x.beginPath();x.arc(tm(X),tm(Z),r,0,7);x.fill()};
  for(const c of cash)if(c.on)dot(c.x,c.z,'#2ecc71',1.8);
+ dot(SHOP.x,SHOP.z,'#ff9800',3.5);dot(HOSP.x,HOSP.z,'#ff5a7a',3);dot(COPS.x,COPS.z,'#5c8dff',3);
  if(C.mission){dot(C.mission.x,C.mission.z,'#39ff88',5);x.strokeStyle='#fff';x.lineWidth=1.5;x.stroke()}else{dot(C.pickAt.x,C.pickAt.z,'#ffd400',5);x.strokeStyle='#000';x.lineWidth=1.5;x.stroke()}
  for(const c of police)if(c.mode==='police')dot(c.x,c.z,Math.floor(C.t*6)%2?'#ff3b3b':'#3b7bff',3.5);
  const h=C.car?C.car.h:face;x.save();x.translate(tm(ox),tm(oz));x.rotate(-h);x.fillStyle='#fff';x.strokeStyle='#000';x.lineWidth=1.5;x.beginPath();x.moveTo(0,6);x.lineTo(4.5,-4.5);x.lineTo(0,-2);x.lineTo(-4.5,-4.5);x.closePath();x.fill();x.stroke();x.restore();
 }
 
-BZX.city={g,reset,step:step2,state:()=>C,
+const ICON=`<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><rect x="8" y="30" width="18" height="52" fill="#3d4452"/><rect x="30" y="14" width="22" height="68" fill="#2b3a4a"/><rect x="56" y="38" width="16" height="44" fill="#4a2f3a"/><rect x="76" y="24" width="16" height="58" fill="#55606b"/>${[[12,36],[18,48],[34,20],[42,32],[34,46],[42,58],[60,44],[60,56],[80,30],[86,44]].map(([x,y])=>`<rect x="${x}" y="${y}" width="5" height="5" fill="#ffd98a"/>`).join('')}<rect x="20" y="70" width="56" height="16" rx="5" fill="#ffc400" stroke="rgba(15,18,35,.55)" stroke-width="2"/><rect x="30" y="62" width="32" height="12" rx="3" fill="#141c26"/><circle cx="32" cy="87" r="6" fill="#111"/><circle cx="66" cy="87" r="6" fill="#111"/><rect x="40" y="58" width="6" height="4" fill="#ff1a1a"/><rect x="47" y="58" width="6" height="4" fill="#1a5cff"/></svg>`;
+BZK.reg('city',{name:'BLOX CITY',genre:'Open World',first:true,c:['#ff4fd8','#2d3466'],icon:ICON,
+ sky:0x2d3466,stars:.55,sun:.62,fog:[70,340],
+ hint:'<kbd>WASD</kbd> walk / drive · <kbd>E</kbd> enter / exit car · <kbd>F</kbd> punch · <kbd>Shift</kbd> sprint / boost · <kbd>Space</kbd> jump / handbrake · <kbd>Esc</kbd> pause',
+ acts:[{k:'KeyE',lab:'🚗',sub:'CAR',w:1.5},{k:'KeyF',lab:'👊',sub:'PUNCH'},{k:'Space',lab:'🛑',sub:'BRAKE',hold:1}],
+ desc:'An open-world crime sandbox. Roam a living city on foot, jack any car with E, run timed delivery jobs for cash and BuxZ, grab money off the streets, fix your ride at the repair shop, and shake off the cops when your wanted level climbs. F punches, Shift boosts, Space is the handbrake.'},
+{g,reset,step:step2,state:()=>C,
  respawn(){if(C.car){C.car.vx=C.car.vz=0;C.car.h=Math.round(C.car.h/(Math.PI/2))*(Math.PI/2)}else{const o={x:px,z:pz};bldPush(o,.8);px=o.x;pz=o.z;py=.05;vx=vy=vz=0}},
- camT(o){if(C&&C.car){o[0]=C.car.x;o[1]=2;o[2]=C.car.z}},
  cam(dt){H.root.style.display=(state==='menu'||!C)?'none':'block';if(!C||!C.car)return;av.visible=false;const c=C.car,sp=Math.hypot(c.vx,c.vz),back=10+sp*.09,k=1-Math.exp(-7*(dt||.016));
   const tx=c.x-Math.sin(c.h)*back,tz=c.z-Math.cos(c.h)*back,ty=4.4+sp*.02;
   // own smoothed chase-cam state (the engine's orbit camera would otherwise pull against it)
   if(!C.cam||C.cam.car!==c)C.cam={car:c,x:tx,y:ty,z:tz};const Q=C.cam;Q.x+=(tx-Q.x)*k;Q.y+=(ty-Q.y)*k;Q.z+=(tz-Q.z)*k;
   const o={x:Q.x,z:Q.z};bldPush(o,.4);Q.x=o.x;Q.z=o.z;camera.position.set(Q.x,Q.y,Q.z);
   camera.lookAt(c.x+Math.sin(c.h)*6,1.6,c.z+Math.cos(c.h)*6);px=c.x;py=0;pz=c.z;},
- sky(){scene.background.set(0x2d3466);scene.fog.color.set(0x4a4f86);scene.fog.near=70;scene.fog.far=340;sun.intensity=.62;if(starMat)starMat.opacity=.55;if(typeof nvDome!=='undefined'&&nvDome)nvDome.visible=false;if(typeof cloudMesh!=='undefined'&&cloudMesh)cloudMesh.visible=false},
  clear(){H.root.style.display='none';if(C&&C.car){C.car.mode='parked';C.car=null}}
-};
-GAMES.unshift({id:'city',name:'BLOX CITY',genre:'Open World',ok:1,c:['#ff4fd8','#2d3466'],desc:'An open-world crime sandbox. Roam a living city on foot, jack any car with E, run timed delivery jobs for cash and BuxZ, grab money off the streets, and shake off the cops when your wanted level climbs. F punches, Shift boosts, Space is the handbrake.'});
-if(typeof refresh==='function')refresh();
+});
 })();

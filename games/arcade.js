@@ -1,14 +1,15 @@
 /* ===== BloxZ arcade pack: METEOR MAYHEM + COIN CRAZE =====
-   Plug-in games: register in BZX (loop hooks) and GAMES (library). Both use the shared walking engine (step). */
+   Plug-in games: register through games/kit.js (TYC protocol + GAMES library). Both use the shared walking engine (step). */
 (function(){
 'use strict';
-if(typeof BZX==='undefined'||typeof THREE==='undefined')return;
+if(typeof BZK==='undefined'||typeof THREE==='undefined')return;
+const TXL={tex:BZK.tex},shake=BZK.shake;
 const rnd=(a,b)=>a+Math.random()*(b-a);
 const mat=(c,o)=>new THREE.MeshLambertMaterial(Object.assign({color:c},o||{}));
 function plat(x,z,hx,hz,top,th,vis){const b={mesh:vis||new THREE.Object3D(),i:-1,hs:Math.max(hx,hz),hx,hz,th,cp:false,last:false,bx:x,by:top,bz:z,cx:x,cy:top-th/2,cz:z,dx:0,dy:0,dz:0,mv:null,dirx:1,dirz:0,minx:x-hx,maxx:x+hx,minz:z-hz,maxz:z+hz,top,bot:top-th};return b}
 function best(k){try{return +localStorage.getItem(k)||0}catch(e){return 0}}
 function finish(title,txt){document.querySelector('#win h2').textContent=title;$('winTxt').textContent=txt;setState('win')}
-function walkerSpawn(x,y,z,yw){px=x;py=y;pz=z;vx=vy=vz=0;standing=null;ground_=false;yaw=yw||0;pitch=.32;dist=14;zoomT=14;camInit=false;camSnapShadow=true;av.position.set(px,py,pz);av.visible=true}
+function walkerSpawn(x,y,z,yw){BZK.spawn(x,y,z,yw,14)}
 
 /* =================== METEOR MAYHEM =================== */
 {
@@ -18,7 +19,7 @@ const A=30,list=[];
  const fl=new THREE.Group(),top=new THREE.Mesh(boxGeo,mat(0x9aa4b0,{map:TXL.tex('metal',10)}));top.scale.set(A*2,4,A*2);top.receiveShadow=true;fl.add(top);
  const rimM=mat(0xffb300,{emissive:0x553300});for(const [x,z,w,d] of [[0,-A,A*2+.6,.6],[0,A,A*2+.6,.6],[-A,0,.6,A*2+.6],[A,0,.6,A*2+.6]]){const rim=new THREE.Mesh(boxGeo,rimM);rim.scale.set(w,.3,d);rim.position.set(x,2.05,z);fl.add(rim)}
  const f=plat(0,0,A,A,0,4,fl);g.add(fl);list.push(f);
- for(const [x,z,h] of [[-16,-16,3],[16,-16,4.5],[-16,16,4.5],[16,16,3],[9,7,2],[0,-22,6],[0,22,6],[-22,0,7.5],[22,0,7.5]]){const m=new THREE.Mesh(boxGeo,mat(0x5d6b7a,{map:TXL.tex('tech',1,1)}));m.scale.set(5,h,5);m.castShadow=m.receiveShadow=true;g.add(m);list.push(plat(x,z,2.5,2.5,h,h,m))}}
+ for(const [x,z,h] of [[-16,-16,3],[16,-16,4.5],[-16,16,4.5],[16,16,3],[9,7,2],[0,-22,6],[0,22,6],[-22,0,7.5],[22,0,7.5]]){const m=new THREE.Mesh(boxGeo,mat(0x5d6b7a,{map:TXL.tex('metal',1,Math.max(1,Math.round(h/4)))}));m.scale.set(5,h,5);m.castShadow=m.receiveShadow=true;g.add(m);list.push(plat(x,z,2.5,2.5,h,h,m))}}
 const rockGeo=new THREE.IcosahedronGeometry(1,0),rockMat=mat(0x4e342e,{emissive:0xff3d00,emissiveIntensity:.55}),trailMat=new THREE.MeshBasicMaterial({color:0xffa000,transparent:true,opacity:.55});
 const ringGeo=new THREE.RingGeometry(.8,1,28);
 const mets=[];
@@ -50,15 +51,16 @@ function stepM(dt){
    if(d<m.s*2.2&&Math.abs(py-m.gy)<3.5){vy=12;vx+=(px-m.x)/(d||1)*10;vz+=(pz-m.z)/(d||1)*10;ground_=false;standing=null;lose('Direct hit!')}}}
  for(const b of bursts){if(!b.on)continue;b.l-=dt;if(b.l<=0){b.on=false;b.m.visible=false;continue}b.vy-=30*dt;b.m.position.x+=b.vx*dt;b.m.position.y+=b.vy*dt;b.m.position.z+=b.vz*dt;b.m.material.opacity=b.l/b.L}
  gem.rotation.y+=dt*3;gem.position.y=M.gy+Math.sin(M.t*4)*.2;
- if(Math.hypot(px-M.gx,pz-M.gz)<1.8&&Math.abs(py+1-M.gy)<2.2){M.gems++;beep(900,1500,.12,'triangle',.05);toast('💎 Gem '+M.gems);placeGem()}
- if(state==='play'&&M.t>=DUR){const sc=DUR+M.gems*5,bs=Math.max(best('blox-meteor-best'),sc);LS('blox-meteor-best',bs);if(typeof earn==='function'&&!(typeof guestMode!=='undefined'&&guestMode)){try{earn(20)}catch(e){}}finish('☄️ YOU SURVIVED!','90 seconds of meteors with '+M.lives+' '+(M.lives===1?'life':'lives')+' left · '+M.gems+' gems · Score '+sc+' · Best '+bs+' · +20 BuxZ');return}
+ if(Math.hypot(px-M.gx,pz-M.gz)<1.8&&Math.abs(py+1-M.gy)<2.2){M.gems++;beep(900,1500,.12,'triangle',.05);if(M.gems%5===0&&M.lives<3){M.lives++;toast('❤ Extra life! ('+M.gems+' gems)','rgba(220,40,90,.9)')}else toast('💎 Gem '+M.gems+(M.lives<3?' · '+(5-M.gems%5)+' more for a life':''));placeGem()}
+ if(state==='play'&&M.t>=DUR){const sc=DUR+M.gems*5,bs=Math.max(best('blox-meteor-best'),sc);LS('blox-meteor-best',bs);if(BZK.canEarn()){try{earn(20)}catch(e){}}finish('☄️ YOU SURVIVED!','90 seconds of meteors with '+M.lives+' '+(M.lives===1?'life':'lives')+' left · '+M.gems+' gems · Score '+sc+' · Best '+bs+' · +20 BuxZ');return}
  hud(wave);
 }
 function hud(w){$('zone').textContent='METEOR MAYHEM · Wave '+(w||1);$('h').textContent='Lives '+'❤'.repeat(Math.max(0,M.lives))+'♡'.repeat(Math.max(0,3-M.lives));$('cps').textContent='Gems 💎 '+M.gems;$('tm').textContent='Survive '+Math.max(0,Math.ceil(DUR-M.t))+'s';$('dc').textContent='Best score '+best('blox-meteor-best');$('fill').style.width=clamp(M.t/DUR*100,0,100)+'%'}
-BZX.meteor={g,reset,step:stepM,respawn(){walkerSpawn(0,.05,8,0)},
- sky(){scene.background.set(0x2a0f12);scene.fog.color.set(0x4a1a12);scene.fog.near=40;scene.fog.far=200;sun.intensity=.75;if(starMat)starMat.opacity=.4;if(typeof nvDome!=='undefined'&&nvDome)nvDome.visible=false;if(typeof cloudMesh!=='undefined'&&cloudMesh)cloudMesh.visible=false},
- clear(){mets.forEach(m=>{m.on=false;m.r.visible=m.sh.visible=false})}};
-GAMES.push({id:'meteor',name:'METEOR MAYHEM',genre:'Survival',ok:1,c:['#ff6d00','#3e0b0b'],desc:'Meteors rain onto a metal arena above a lava sea. Watch the red warning rings, dodge the impacts, hop onto the pillars and grab gems. Survive 90 seconds with your 3 lives — it gets faster every wave.'});
+BZK.reg('meteor',{name:'METEOR MAYHEM',genre:'Survival',c:['#ff6d00','#3e0b0b'],sky:0x2a0f12,stars:.4,sun:.8,fog:[40,200],
+ icon:`<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><path d="M86 8 L44 50" stroke="#ffb300" stroke-width="12" stroke-linecap="round" opacity=".55"/><path d="M80 14 L48 46" stroke="#fff3c4" stroke-width="5" stroke-linecap="round"/><circle cx="40" cy="56" r="17" fill="#6d4c41" stroke="rgba(15,18,35,.5)" stroke-width="2"/><circle cx="34" cy="52" r="4" fill="#4e342e"/><circle cx="45" cy="62" r="3" fill="#4e342e"/><ellipse cx="44" cy="88" rx="30" ry="6" fill="none" stroke="#ff1744" stroke-width="4"/><rect x="10" y="84" width="80" height="8" fill="#ff6a00" opacity=".5"/></svg>`,
+ hint:'<kbd>WASD</kbd> move · <kbd>Space</kbd> jump · <kbd>Shift</kbd> sprint · dodge the red rings · 5 💎 = extra life · survive 90s',
+ desc:'Meteors rain onto a metal arena above a lava sea. Watch the red warning rings, dodge the impacts, hop onto the pillars and grab gems (every 5 gems wins back a life). Survive 90 seconds with your 3 lives — it gets faster every wave.'},
+{g,reset,step:stepM,respawn(){walkerSpawn(0,.05,8,0)},clear(){mets.forEach(m=>{m.on=false;m.r.visible=m.sh.visible=false})}});
 }
 
 /* =================== COIN CRAZE =================== */
@@ -96,13 +98,14 @@ function stepK(dt){
  if(falls!==K.falls){K.falls=falls}
  for(const c of coins){if(c.got)continue;const b=c.b,x=b.cx+c.ox,y=b.top+c.oy,z=b.cz+c.oz;c.m.position.set(x,y+Math.sin(K.t*3+c.ox)*.15,z);c.m.rotation.z+=dt*3;
   if(Math.hypot(px-x,pz-z)<1.5&&Math.abs(py+1-y)<1.8){c.got=true;c.m.visible=false;K.got++;beep(1000+K.got*12,1500+K.got*12,.08,'triangle',.04);if(K.got%10===0)toast('🪙 '+K.got+'/'+TOTAL)}}
- if(K.got>=TOTAL&&state==='play'){const b0=best('blox-coin-best'),bs=b0?Math.min(b0,K.t):K.t;LS('blox-coin-best',bs.toFixed(2));if(typeof earn==='function'&&!(typeof guestMode!=='undefined'&&guestMode)){try{earn(25)}catch(e){}}finish('🪙 COIN MASTER!','All '+TOTAL+' coins in '+K.t.toFixed(2)+'s with '+(falls-K.base0||0)+' falls · Best '+bs.toFixed(2)+'s · +25 BuxZ');return}
+ if(K.got>=TOTAL&&state==='play'){const b0=best('blox-coin-best'),bs=b0?Math.min(b0,K.t):K.t;LS('blox-coin-best',bs.toFixed(2));if(BZK.canEarn()){try{earn(25)}catch(e){}}const medal=K.t<75?'🥇 Gold':K.t<110?'🥈 Silver':'🥉 Bronze';finish('🪙 COIN MASTER!',medal+' — all '+TOTAL+' coins in '+K.t.toFixed(2)+'s with '+(falls-K.base0||0)+' falls · Best '+bs.toFixed(2)+'s · +25 BuxZ');return}
  hud();
 }
 function hud(){$('zone').textContent='COIN CRAZE · Sky Islands';$('h').textContent='Coins 🪙 '+K.got+' / '+TOTAL;$('cps').textContent='Island checkpoint saved';$('tm').textContent='Time '+K.t.toFixed(1)+'s';const b=best('blox-coin-best');$('dc').textContent='Best '+(b?b.toFixed(2)+'s':'—');$('fill').style.width=(K.got/TOTAL*100)+'%'}
-BZX.coin={g,reset:()=>{reset();K.base0=falls},step:stepK,respawn(){spawnAt(plats[cpIdx]);py+=.05},
- sky(){scene.background.set(0x8fd3ff);scene.fog.color.set(0xb8e4ff);scene.fog.near=80;scene.fog.far=320;sun.intensity=.95;if(starMat)starMat.opacity=0;if(typeof nvDome!=='undefined'&&nvDome)nvDome.visible=false;if(typeof cloudMesh!=='undefined'&&cloudMesh)cloudMesh.visible=true}};
-GAMES.push({id:'coin',name:'COIN CRAZE',genre:'Parkour',ok:1,c:['#ffd54a','#4fc3f7'],desc:'Hop across a winding chain of floating sky islands and collect every coin as fast as you can. Pink pads launch you high, purple islands move, and every island you land on becomes your checkpoint.'});
+BZK.reg('coin',{name:'COIN CRAZE',genre:'Parkour',c:['#ffd54a','#4fc3f7'],sky:0x8fd3ff,stars:0,sun:.95,fog:[80,320],
+ icon:`<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><path d="M14 66 h34 l-8 20 h-18 z" fill="#6d4c41"/><rect x="12" y="58" width="38" height="10" rx="3" fill="#6cc24a" stroke="rgba(15,18,35,.5)" stroke-width="2"/><path d="M58 50 h30 l-7 16 h-16 z" fill="#6d4c41"/><rect x="56" y="43" width="34" height="9" rx="3" fill="#ff4081" stroke="rgba(15,18,35,.5)" stroke-width="2"/>${[[31,44],[73,28],[50,20]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="9" fill="#ffd54a" stroke="#b8860b" stroke-width="3"/><rect x="${x-1.5}" y="${y-5}" width="3" height="10" fill="#b8860b"/>`).join('')}</svg>`,
+ hint:'<kbd>WASD</kbd> move · <kbd>Space</kbd> jump · <kbd>Shift</kbd> sprint · pink pads launch you · grab every coin! (gold under 75s)',
+ desc:'Hop across a winding chain of floating sky islands and collect every coin as fast as you can. Pink pads launch you high, purple islands move, and every island you land on becomes your checkpoint. Beat 75 seconds for gold.'},
+{g,reset:()=>{reset();K.base0=falls},step:stepK,respawn(){spawnAt(plats[cpIdx]);py+=.05}});
 }
-if(typeof refresh==='function')refresh();
 })();
