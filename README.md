@@ -1,16 +1,20 @@
 # BloxZ
 
-**BETA V2-3.0.0 — RELEASE**
+**v3.3.3 UPDATE**
 
 BloxZ is a browser-based multiplayer game platform featuring 3D gameplay, obstacle challenges, player interaction, and an in-game virtual currency called **BuxZ**.
 
-**Your Might be getting this page if All there servers our down, index.html file is missing**
+**If BloxZ isn't loading, the servers may be down or index.html may be missing. You can still play with the Offline package (Index-Offline.html).**
 
 Built and developed by **Pixlect Studio**.
 
 ## Latest Update
 
-BloxZ has a new release, announced on the repository as BETA V2.0.0. The current game modes are SPEEDRUNNERS, DEMO, and FALLING ICE. Multiplayer features include live chat, player lists, and a friends interface. BuxZ payments are handled through BloxZPay.
+BloxZ v3.3.3 adds ATP (Among The People), CLONE (play BloxZ inside BloxZ on an iPad), Cloudline, BLOX CITY, METEOR MAYHEM and COIN CRAZE, plus a tutorial, daily rewards and quests, weekly leaderboards, joining friends in a game, graphics quality settings and menu music.
+
+On phones and tablets there is a menu bar locked to the bottom of the screen, a drawer menu, and in-game menus sized to fit, in portrait and landscape.
+
+Every game is built into `index.html`, so it works on the website, when opened as a file, and in the Offline package. The `games/` folder holds the source files for the plug-in games.
 
 Some features may still be in development. Please report any bugs you find.
 
@@ -133,9 +137,9 @@ Please report bugs and problems so they can be reviewed.
 
 ## Credits
 
-**Developer:** Pixlect Studio  
-**Project:** BloxZ  
-**Release:** BETA V1.0.0  
+**Developer:** Pixlect Studio
+**Project:** BloxZ
+**Release:** BETA V1.0.0
 **Platform:** Web Browser
 
 ## Copyright and Usage Rules
@@ -156,8 +160,6 @@ Unless you have received written permission from Pixlect Studio, you may not:
 All original project assets, code, branding, and materials remain the property of their respective owners.
 
 For permission requests, contact Pixlect Studio through its official channels.
-
-### DXB-Gamer's Claude is allowed to copy this index.html upgrade it and put it in GitHub pages in PIXLECT-Studio/BloxZ-Beta, PIXLECT STUDIOS ALLOWS DXB-Gamer's Claude To use Edit and download and upgrade these files, Hereby PERMISSION GRANTED
 
 ---
 
