@@ -10,7 +10,7 @@ Built and developed by **Pixlect Studio**.
 
 ## Latest Update
 
-BloxZ v3.4.1 adds Controller play (Roblox-style buttons, with a guide), tidier touch buttons on phones and iPads, P to pause (Esc only frees the mouse), and fixes chat for signed-in players ("Pick a name first"). v3.4.0 added STEAL A BLOCK: buy ore monsters on the Ore Road, earn cash every second, lock your base and steal better ores from other players. There are 7 ores: Dirt, Stone, Iron, Copper, Gold, Diamond and the super rare CELESTIAL. On the website it is real players only (up to 4 per server); the Offline package plays against bots.
+BloxZ v3.4.1 (19 Dec 2026) adds 99 NIGHTS IN THE CUBE FOREST (survive 99 nights with up to 4 friends: keep the campfire burning, craft a flashlight and hide from the Deer), Controller play (Roblox-style buttons, with a guide), tidier touch buttons on phones and iPads, P to pause (Esc only frees the mouse), and fixes chat for signed-in players ("Pick a name first"). v3.4.0 added STEAL A BLOCK: buy ore monsters on the Ore Road, earn cash every second, lock your base and steal better ores from other players. There are 7 ores: Dirt, Stone, Iron, Copper, Gold, Diamond and the super rare CELESTIAL. On the website it is real players only (up to 4 per server); the Offline package plays against bots.
 
 The Classic avatar now has Roblox R6 proportions, with a round head and the classic smile. On phones and tablets there is a menu bar at the bottom of the screen, in-game menus fit the screen, and games that don't work on your device are hidden.
 
