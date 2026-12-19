@@ -9536,6 +9536,192 @@ window.FN={get S(){return S},act,handle,W,TREES,BUSH,SCRAP,craftUI,lightR,CYCLE,
 })();
 
 </script>
+<script id="bzGame-tag">/* inlined from games/tag.js */
+/* ===== BloxZ plug-in game: TAG =====
+   One player is IT. Get close to a free player to tag them: they become IT and you are free.
+   Free players score 1 point every second, taggers score 5 for each tag. Rounds last 2.5 minutes
+   and need 2+ players online. Everyone computes the same round from the shared clock, and the
+   first IT is picked the same way on every screen. IT status and tag events travel in the normal
+   BloxZ room presence (no new database paths). Registers through BZK.reg. */
+(function(){
+'use strict';
+if(typeof BZK==='undefined'||typeof THREE==='undefined'||typeof MPG==='undefined')return;
+const ROUND=150,WARM=8,GAP=10,CYC=(WARM+ROUND+GAP)*1000;
+const REACH=1.6,TAG_CD=1.5,SZ=30;
+const NOW=()=>{try{return MPG.now()}catch(e){return Date.now()}};
+const MYK=()=>{try{return (typeof KEY!=='undefined'&&KEY)||'me'}catch(e){return 'me'}};
+const ME=()=>{try{return (typeof DISP!=='undefined'&&DISP)||(typeof NAME!=='undefined'&&NAME)||'You'}catch(e){return 'You'}};
+const ONLINE=()=>{try{return !!(MPG.online&&MPG.online())}catch(e){return false}};
+const peers=()=>{try{return MPG.peers()}catch(e){return []}};
+
+const g=new THREE.Group();g.visible=false;scene.add(g);
+const floor=new THREE.Mesh(new THREE.BoxGeometry(SZ*2,.5,SZ*2),new THREE.MeshLambertMaterial({color:0x9ccc65}));
+floor.position.set(0,-.25,0);g.add(floor);
+// four pillars and one in the middle; solids = {x0,x1,z0,z1,top} for MPG.walk / MPG.collide
+const PIL=[[-12,-12],[12,-12],[-12,12],[12,12],[0,0]];
+const SOL=PIL.map(([x,z])=>{const m=new THREE.Mesh(new THREE.BoxGeometry(2,3,2),new THREE.MeshLambertMaterial({color:0x8d6e63}));m.position.set(x,1.5,z);g.add(m);return {x0:x-1,x1:x+1,z0:z-1,z1:z+1,top:3}});
+
+const S={rid:-1,it:false,lastTag:0,score:0,seen:{},tgK:'',tgT:0};
+
+// the first IT of a round: same answer on every screen (sorted keys, picked by round hash)
+function itFor(rid){const keys=[MYK()].concat(peers().map(p=>p.k)).sort();return keys[Math.abs(MPG.hash('tag'+rid))%keys.length]}
+
+function newRound(rid){
+ S.rid=rid;S.it=(itFor(rid)===MYK());S.lastTag=0;S.score=0;S.seen={};S.tgK='';S.tgT=0;
+ const a=Math.random()*6.283;BZK.spawn(Math.cos(a)*16,.05,Math.sin(a)*16,a+Math.PI,13);
+ if(S.it)toast('🏃 You are IT for this round!','rgba(229,57,53,.95)');
+}
+
+function step(dt){
+ const now=NOW(),rid=Math.floor(now/CYC),t=(now%CYC)/1000;
+ if(rid!==S.rid)newRound(rid);
+ const mv=MPG.walk(dt,SPEED*.95,[-SZ,SZ,-SZ,SZ],SOL);MPG.animAv(dt,now/1000,mv);
+
+ if(!ONLINE()||peers().length<1){
+  MPG.black('');MPG.big('TAG','Needs 2+ players online. Invite a friend!');MPG.panel(null);return;
+ }
+ const playing=t>=WARM&&t<WARM+ROUND;
+
+ // tags received from others: the tagged player becomes IT
+ for(const p of peers()){const m=p.m||{};
+  if(m.tg===MYK()&&m.rid===S.rid&&m.tt&&m.tt>(S.seen[p.k]||0)){S.seen[p.k]=m.tt;
+   if(!S.it&&playing){S.it=true;S.lastTag=now;toast('🏃 You are IT!','rgba(229,57,53,.95)')}}}
+
+ // IT tags a free player within reach
+ if(playing&&S.it&&now-S.lastTag>TAG_CD*1000){
+  for(const p of peers()){
+   if(p.m&&p.m.it)continue;
+   if(Math.hypot(p.d.x-px,p.d.z-pz)<REACH){
+    S.it=false;S.lastTag=now;S.tgK=p.k;S.tgT=now;S.score+=5;
+    toast('Tagged '+((p.d&&p.d.n)||'player')+'! +5','rgba(46,160,80,.92)');break;
+   }
+  }
+ }
+ // free players score a point a second while the round runs
+ if(playing&&!S.it)S.score+=dt;
+
+ // HUD
+ const left=Math.max(0,WARM+ROUND-t);
+ if(t<WARM){MPG.big('GET READY',S.it?'You are IT! Tag someone in '+Math.ceil(WARM-t)+'s':'Run! IT starts in '+Math.ceil(WARM-t)+'s')}
+ else if(playing){MPG.big(S.it?'YOU ARE IT':'',S.it?'Tag someone · '+Math.ceil(left)+'s left':'')}
+ else{MPG.big('ROUND OVER','Next round in '+Math.ceil(CYC/1000-t)+'s')}
+ const tm=document.getElementById('tm');if(tm)tm.textContent=playing?'Round '+Math.ceil(left)+'s':'';
+
+ const rows=[{n:ME(),s:Math.floor(S.score),me:1,it:S.it}].concat(peers().map(p=>({n:(p.d&&p.d.n)||'Player',s:(p.m&&p.m.pts)||0,it:!!(p.m&&p.m.it)}))).sort((a,b)=>b.s-a.s);
+ MPG.panel('<b>TAG</b>'+rows.slice(0,7).map(r=>'<div class="'+(r.me?'me':'')+'">'+r.n+(r.it?' 🏃 IT':'')+' · '+r.s+' pts</div>').join(''));
+}
+
+function mx(){return {it:S.it?1:0,tg:S.tgK,tt:S.tgT,rid:S.rid,pts:Math.floor(S.score)}}
+function state(){return {it:S.it,score:Math.floor(S.score),rid:S.rid}}
+function reset(){S.rid=-1;newRound(Math.floor(NOW()/CYC))}
+
+BZK.reg('tag',{name:'TAG',genre:'Party',c:['#ff7043','#ffd54a'],sky:0xbfe9ff,stars:0,sun:1,fog:[60,160],
+ hint:'<kbd>WASD</kbd> move · <kbd>Space</kbd> jump · tag a free player to pass <b>IT</b> on. Free players score 1 point a second.',
+ desc:'Tag! One player is IT: get close to a free player to tag them, and they become IT. Free players score a point every second and taggers get 5 for each tag. Needs 2+ players online.'},
+ {g,reset,step,respawn:reset,clear(){S.it=false;MPG.panel(null)},state});
+TYC.tag.mx=mx;TYC.tag.room=()=>'tag';
+})();
+</script>
+<script id="bzGame-bbrace">/* inlined from games/blockbuilders.js */
+/* ===== BloxZ plug-in game: BLOCK BUILDERS RACE =====
+   Every round a new course of floating blocks is built from the shared clock, so all players get the
+   same course. Race from the first block to the gold finish block. Stand on a block to save it as your
+   checkpoint: if you fall off, you come back to your last checkpoint. Finishing order scores
+   10 / 7 / 5 / 3 / 2 / 1 points. Rounds are 90 seconds, and finish times travel in the normal BloxZ room
+   presence (no new database paths). Registers through BZK.reg. */
+(function(){
+'use strict';
+if(typeof BZK==='undefined'||typeof THREE==='undefined'||typeof MPG==='undefined')return;
+const ROUND=90,WARM=8,GAP=10,CYC=(WARM+ROUND+GAP)*1000,N=14,SZ=30,PTS=[10,7,5,3,2,1];
+const NOW=()=>{try{return MPG.now()}catch(e){return Date.now()}};
+const ME=()=>{try{return (typeof DISP!=='undefined'&&DISP)||(typeof NAME!=='undefined'&&NAME)||'You'}catch(e){return 'You'}};
+const ONLINE=()=>{try{return !!(MPG.online&&MPG.online())}catch(e){return false}};
+const peers=()=>{try{return MPG.peers()}catch(e){return []}};
+
+const g=new THREE.Group();g.visible=false;scene.add(g);
+const floor=new THREE.Mesh(new THREE.BoxGeometry(SZ*2,.5,SZ*2),new THREE.MeshLambertMaterial({color:0xb0bec5}));
+floor.position.set(0,-.25,0);g.add(floor);
+const bg=new THREE.Group();g.add(bg);
+const COLS=[0x42a5f5,0x66bb6a,0xab47bc,0xef5350,0x26c6da].map(c=>new THREE.MeshLambertMaterial({color:c}));
+const GOLD=new THREE.MeshLambertMaterial({color:0xffd54a,emissive:0x664400});
+
+let course=[],solids=[];
+const S={rid:-1,cp:0,ft:0,pts:0,done:false};
+
+// seeded random: the same round number gives the same course on every screen
+function rng(seed){let s=((seed*2654435761)>>>0)||1;return()=>{s^=s<<13;s>>>=0;s^=s>>17;s^=s<<5;s>>>=0;return (s%100000)/100000}}
+
+function roundStart(rid){return rid*CYC+WARM*1000}
+
+function newRound(rid){
+ S.rid=rid;S.cp=0;S.ft=0;S.pts=0;S.done=false;
+ while(bg.children.length)bg.remove(bg.children[0]);
+ const R=rng(rid*7919+13);
+ let x=0,z=0,y=0;course=[{x,z,top:0}];
+ for(let i=1;i<=N;i++){
+  const a=R()*6.283,d=2.6+R()*1;
+  let nx=x+Math.cos(a)*d,nz=z+Math.sin(a)*d;
+  if(Math.abs(nx)>SZ-5)nx=x-Math.cos(a)*d;
+  if(Math.abs(nz)>SZ-5)nz=z-Math.sin(a)*d;
+  y=Math.max(0,Math.min(4,y+(R()<.5?-1:1)*(.4+R()*.5)));
+  x=nx;z=nz;course.push({x,z,top:y});
+ }
+ solids=course.map((b,i)=>{
+  const m=new THREE.Mesh(new THREE.BoxGeometry(2,.6,2),i===course.length-1?GOLD:COLS[i%COLS.length]);
+  m.position.set(b.x,b.top-.3,b.z);bg.add(m);
+  return {x0:b.x-1,x1:b.x+1,z0:b.z-1,z1:b.z+1,top:b.top};
+ });
+ BZK.spawn(0,.05,0,Math.PI,13);
+}
+
+function respawnAtCp(){const b=course[S.cp]||course[0];BZK.spawn(b.x,b.top+.05,b.z,Math.PI,13)}
+
+function step(dt){
+ const now=NOW(),rid=Math.floor(now/CYC),t=(now%CYC)/1000;
+ if(rid!==S.rid)newRound(rid);
+ const mv=MPG.walk(dt,SPEED*1.05,[-SZ,SZ,-SZ,SZ],solids);MPG.animAv(dt,now/1000,mv);
+ const racing=t>=WARM&&t<WARM+ROUND;
+
+ // checkpoints: standing on a block saves it
+ for(let i=S.cp+1;i<course.length;i++){const b=course[i];
+  if(Math.abs(px-b.x)<1.4&&Math.abs(pz-b.z)<1.4&&Math.abs(py-b.top)<.5)S.cp=i}
+ // fell off the course: back to the last checkpoint
+ if(py<-4&&!S.done)respawnAtCp();
+
+ // reaching the gold block finishes the race
+ if(racing&&!S.done&&S.cp===course.length-1){
+  S.done=true;S.ft=now-roundStart(rid);
+  let rank=1;for(const p of peers()){const m=p.m||{};if(m.rid===rid&&m.fin&&m.ft<S.ft)rank++}
+  S.pts=PTS[rank-1]||0;
+  toast('🏁 Finished #'+rank+'! +'+S.pts+' pts','rgba(46,160,80,.95)');
+ }
+
+ const left=Math.max(0,WARM+ROUND-t);
+ if(!ONLINE()||peers().length<1){
+  MPG.black('');MPG.big('BLOCK BUILDERS RACE',ONLINE()?'Waiting for other players…':'Online only. Sign in and invite a friend!');
+ }else if(t<WARM){MPG.big('GET READY','Race starts in '+Math.ceil(WARM-t)+'s')}
+ else if(racing){MPG.big(S.done?'FINISHED!':'',S.done?'Good run · '+Math.ceil(left)+'s left':'')}
+ else{MPG.big('RESULTS','Next course in '+Math.ceil(CYC/1000-t)+'s')}
+ const tm=document.getElementById('tm');if(tm)tm.textContent=racing?'Race '+Math.ceil(left)+'s':'';
+
+ // leaderboard: finished players first (by time), then by checkpoint reached
+ const rows=[{n:ME(),me:1,fin:S.done,ft:S.ft,cp:S.cp,pts:S.pts}]
+  .concat(peers().map(p=>{const m=p.m||{};return {n:(p.d&&p.d.n)||'Player',fin:!!(m.rid===rid&&m.fin),ft:m.ft||0,cp:(m.rid===rid?m.cp:0)||0,pts:(m.rid===rid?m.pts:0)||0}}))
+  .sort((a,b)=>(b.fin-a.fin)||(a.ft-b.ft)||(b.cp-a.cp));
+ MPG.panel('<b>BLOCK BUILDERS RACE</b>'+rows.slice(0,7).map((r,i)=>'<div class="'+(r.me?'me':'')+'">'+(i+1)+'. '+r.n+' · '+(r.fin?'done '+(r.ft/1000).toFixed(1)+'s':'block '+r.cp+'/'+(N))+' · '+r.pts+' pts</div>').join(''));
+}
+
+function mx(){return {rid:S.rid,cp:S.cp,fin:S.done?1:0,ft:S.ft,pts:S.pts}}
+function state(){return {rid:S.rid,cp:S.cp,done:S.done,pts:S.pts}}
+function reset(){S.rid=-1;newRound(Math.floor(NOW()/CYC))}
+
+BZK.reg('bbrace',{name:'BLOCK BUILDERS RACE',genre:'Racing',c:['#42a5f5','#ffd54a'],sky:0xcfeaff,stars:0,sun:1,fog:[70,180],
+ hint:'<kbd>WASD</kbd> move · <kbd>Space</kbd> jump · stand on blocks to save a checkpoint · reach the <b>gold</b> block first.',
+ desc:'Race a new course of floating blocks every round. Everyone gets the same course. Stand on a block to save a checkpoint, and fall off to return to it. Finishing order scores 10, 7, 5, 3, 2 and 1 points.'},
+ {g,reset,step,respawn:reset,clear(){MPG.panel(null)},state});
+TYC.bbrace.mx=mx;TYC.bbrace.room=()=>'bbrace';
+})();
+</script>
 <!-- BZ RESPONSIVE: phones & tablets, portrait + landscape -->
 <style id="bzResp">
 :root{--sat:env(safe-area-inset-top,0px);--sab:env(safe-area-inset-bottom,0px);--sal:env(safe-area-inset-left,0px);--sar:env(safe-area-inset-right,0px)}
