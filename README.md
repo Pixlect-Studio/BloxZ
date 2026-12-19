@@ -16,6 +16,8 @@ BloxZ v3.5.0 (19 Dec 2026) adds **chat verification** and the **✅ Verified bad
 - To send chat messages, verify your account: email **dxb.gamer.2014@gmail.com** with your BloxZ username, or enter your chat code in **🔑 CODE**.
 - Any rank above player (helper, mod, developer, admin, owner) never needs to verify.
 - Being able to chat does **not** give the Verified badge.
+- Emails use a ready template: **Your username :** (filled in for you), **Why?** and **Age :**. There is a 📋 Copy Email button too.
+- **Apply for Staff:** email **dxb.gamer.2014@gmail.com** with your username, why you want to be staff and your age.
 - **✅ Verified badge:** email **dxb.gamer.2014@gmail.com**. You get a personal one-time code; enter it in 🔑 CODE. Each code works once: using it again says "This code was already used". The Offline package can redeem badge codes too while it has a stable internet connection.
 
 v3.4.1 (19 Dec 2026) added 99 NIGHTS IN THE CUBE FOREST (survive 99 nights with up to 4 friends: keep the campfire burning, craft a flashlight and hide from the Deer), Controller play (Roblox-style buttons, with a guide), tidier touch buttons on phones and iPads, P to pause (Esc only frees the mouse), and fixes chat for signed-in players ("Pick a name first"). v3.4.0 added STEAL A BLOCK: buy ore monsters on the Ore Road, earn cash every second, lock your base and steal better ores from other players. There are 7 ores: Dirt, Stone, Iron, Copper, Gold, Diamond and the super rare CELESTIAL. On the website it is real players only (up to 4 per server); the Offline package plays against bots.
