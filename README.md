@@ -1,6 +1,6 @@
 # BloxZ
 
-**v3.4.1 UPDATE**
+**v3.5.0 UPDATE**
 
 BloxZ is a browser-based multiplayer game platform featuring 3D gameplay, obstacle challenges, player interaction, and an in-game virtual currency called **BuxZ**.
 
@@ -10,7 +10,15 @@ Built and developed by **Pixlect Studio**.
 
 ## Latest Update
 
-BloxZ v3.4.1 (19 Dec 2026) adds 99 NIGHTS IN THE CUBE FOREST (survive 99 nights with up to 4 friends: keep the campfire burning, craft a flashlight and hide from the Deer), Controller play (Roblox-style buttons, with a guide), tidier touch buttons on phones and iPads, P to pause (Esc only frees the mouse), and fixes chat for signed-in players ("Pick a name first"). v3.4.0 added STEAL A BLOCK: buy ore monsters on the Ore Road, earn cash every second, lock your base and steal better ores from other players. There are 7 ores: Dirt, Stone, Iron, Copper, Gold, Diamond and the super rare CELESTIAL. On the website it is real players only (up to 4 per server); the Offline package plays against bots.
+BloxZ v3.5.0 (19 Dec 2026) adds **chat verification** and the **✅ Verified badge**, and turns 99 Nights into **99 NIGHTS IN A SANDY OASIS**: palm trees, cacti, dunes and a pond, and much scarier nights (glowing eyes, whispers, thunder, a heartbeat when the Deer is close, and a jumpscare). The home page is also cleaner: the extra New Games row is gone.
+
+### Chat verification
+- To send chat messages, verify your account: email **dxb.gamer.2014@gmail.com** with your BloxZ username, or enter your chat code in **🔑 CODE**.
+- Any rank above player (helper, mod, developer, admin, owner) never needs to verify.
+- Being able to chat does **not** give the Verified badge.
+- **✅ Verified badge:** email **dxb.gamer.2014@gmail.com**. You get a personal one-time code; enter it in 🔑 CODE. Each code works once: using it again says "This code was already used". The Offline package can redeem badge codes too while it has a stable internet connection.
+
+v3.4.1 (19 Dec 2026) added 99 NIGHTS IN THE CUBE FOREST (survive 99 nights with up to 4 friends: keep the campfire burning, craft a flashlight and hide from the Deer), Controller play (Roblox-style buttons, with a guide), tidier touch buttons on phones and iPads, P to pause (Esc only frees the mouse), and fixes chat for signed-in players ("Pick a name first"). v3.4.0 added STEAL A BLOCK: buy ore monsters on the Ore Road, earn cash every second, lock your base and steal better ores from other players. There are 7 ores: Dirt, Stone, Iron, Copper, Gold, Diamond and the super rare CELESTIAL. On the website it is real players only (up to 4 per server); the Offline package plays against bots.
 
 The Classic avatar now has Roblox R6 proportions, with a round head and the classic smile. On phones and tablets there is a menu bar at the bottom of the screen, in-game menus fit the screen, and games that don't work on your device are hidden.
 
