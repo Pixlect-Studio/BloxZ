@@ -2189,7 +2189,7 @@ function killRemote(a){scene.remove(a.g);a.g.traverse(o=>{if(o.material){if(o.ma
 function curRoom(){if(state!=='play'&&state!=='pause')return null;{const mr=window.MPR&&MPR();if(mr)return mr}if(obOn())return game;if(game==='demo')return 'demo';if(game==='sr'&&SR&&SR.seed)return 'sr-'+(SR.lv===100?'custom-'+courseKey():SR.lv);if(game==='ice')return 'ice';if(game&&game!=='menu'&&GAMES.some(x=>x.id===game))return game;return null}
 function switchRoom(rk){if(roff){roff();roff=null}if(rkey&&KEY&&db)db.ref('rooms/'+rkey+'/'+KEY).remove();RAV.forEach(killRemote);RAV.clear();RM={};seenOthers=false;rkey=rk;
  if(rk&&db&&KEY){const r=db.ref('rooms/'+rk),f=s=>RM=s.val()||{};r.on('value',f);roff=()=>r.off('value',f);db.ref('rooms/'+rk+'/'+KEY).onDisconnect().remove();db.ref('online/'+KEY).update({g:rk,lv:srLv|0})}else if(db&&KEY)db.ref('online/'+KEY).update({g:'',lv:0})}
-const others=()=>Object.keys(RM).filter(k=>k!==KEY&&nowS()-RM[k].hb<6000);
+const others=()=>Object.keys(RM).filter(k=>k!==KEY&&RM[k]&&nowS()-(+RM[k].hb||0)<15000);
 function netCount(){return rkey?others().length:0}
 function rloop(t){requestAnimationFrame(rloop);const dt=Math.min(.05,(t-(rloop.l||t))/1000);rloop.l=t;if(!db)return;
  const rk=curRoom();if(rk!==rkey)switchRoom(rk);
