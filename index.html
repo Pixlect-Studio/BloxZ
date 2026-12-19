@@ -2178,6 +2178,14 @@ async function netName(n){if(!db)return;if(KEY){db.ref('online/'+KEY).remove();s
  listen(db.ref('friendReq/'+KEY),'value',s=>{FQ=s.val()||{};if(FQold)for(const k in FQ)if(!FQold[k])toast(FQ[k].n+' sent you a friend request');FQold=FQ;plRender()});
  staffSetup();sys('Online as '+NAME+'. T = chat · Tab = players & friends')}
 /* ---- remote players ---- */
+/* presence keep-alive (timer, so it keeps running when the tab is hidden or the screen is off) + AFK kick after 10 minutes without moving */
+let afkAt=Date.now(),afkLast=null;
+function presencePing(){try{if(!db||!rkey||!KEY||state!=='play')return;
+ if(!afkLast||Math.abs(px-afkLast.x)>.02||Math.abs(pz-afkLast.z)>.02||Math.abs(py-afkLast.y)>.02||Math.abs(face-afkLast.f)>.02){afkAt=Date.now();afkLast={x:px,y:py,z:pz,f:face}}
+ if(Date.now()-lastSend<100)return;lastSend=Date.now();
+ db.ref('rooms/'+rkey+'/'+KEY).set({n:NAME,r:ROLE,x:+px.toFixed(2),y:+py.toFixed(2),z:+pz.toFixed(2),f:+face.toFixed(2),hb:nowS(),d:((game==='ice'&&I&&I.over)||(window.MPH&&MPH()))?1:0,m:(window.MPX?MPX():0),c:[pc.torso,pc.head,pc.legs],p:isPrem()?1:0,a:avatarNetData()})}catch(e){}}
+setInterval(()=>{presencePing();if(state!=='play'){afkAt=Date.now();return}
+ if(Date.now()-afkAt>600000){afkAt=Date.now();afkLast=null;toast('Removed for being AFK (no movement for 10 minutes)','rgba(200,60,60,.92)');setState('menu');showTab('home')}},200);
 const RAV=new Map();
 function mkRemote(k,d){const g=new THREE.Group(),cl=d.c||['#1e88e5','#f5cd30','#4caf50'];
  const bx=(w,h,dd,c,x,y,z,py)=>{const p=new THREE.Group();p.position.set(x,y,z);const m=new THREE.Mesh(boxGeo,new THREE.MeshLambertMaterial({color:c}));m.scale.set(w,h,dd);m.position.y=py||0;p.add(m);g.add(p);return p};
@@ -2193,7 +2201,7 @@ const others=()=>Object.keys(RM).filter(k=>k!==KEY&&RM[k]&&nowS()-(+RM[k].hb||0)
 function netCount(){return rkey?others().length:0}
 function rloop(t){requestAnimationFrame(rloop);const dt=Math.min(.05,(t-(rloop.l||t))/1000);rloop.l=t;if(!db)return;
  const rk=curRoom();if(rk!==rkey)switchRoom(rk);
- if(rkey&&state==='play'&&KEY&&Date.now()-lastSend>100){lastSend=Date.now();db.ref('rooms/'+rkey+'/'+KEY).set({n:NAME,r:ROLE,x:+px.toFixed(2),y:+py.toFixed(2),z:+pz.toFixed(2),f:+face.toFixed(2),hb:nowS(),d:((game==='ice'&&I&&I.over)||(window.MPH&&MPH()))?1:0,m:(window.MPX?MPX():0),c:[pc.torso,pc.head,pc.legs],p:isPrem()?1:0,a:avatarNetData()})}
+ presencePing();
  const ks=rkey?others():[];RAV.forEach((a,k)=>{if(ks.indexOf(k)<0){killRemote(a);RAV.delete(k)}});
  ks.forEach(k=>{const d=RM[k],sig=JSON.stringify([d.a||null,d.c||null,d.r||'',d.n||'',d.p||0]);let a=RAV.get(k);if(a&&a.sig!==sig){killRemote(a);RAV.delete(k);a=null}if(!a){a=mkRemote(k,d);a.sig=sig;RAV.set(k,a)}
   const dx=d.x-a.g.position.x,dz=d.z-a.g.position.z,sp=Math.hypot(dx,dz)/Math.max(dt,.001),q=Math.min(1,dt*12);a.g.position.x+=dx*q;a.g.position.z+=dz*q;a.g.position.y+=(d.y-a.g.position.y)*q;
