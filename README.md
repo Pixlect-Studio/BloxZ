@@ -23,6 +23,11 @@ BloxZ v3.5.0 (19 Dec 2026) adds **chat verification** and the **✔ Verified bad
 - **Badge:** ✔ shows for Verified players and staff (any rank above player). Premium no longer shows a tick.
 - **AFK:** if you do not move for 10 minutes in a multiplayer game you are removed to the menu. Presence is sent by a timer, so players who are briefly idle or on a locked screen stay visible.
 - **Slider & Indev Log (v3.5.0, 19 Dec 2026):** new tiles for TAG and BLOCK BUILDERS RACE (online: real players; offline: vs bots), plus Indev Log cards for both games and the AFK / presence fix.
+- **Block Builders building:** each round now starts with a 30-second BUILD part. Press E (or 🧱 Place) to put down up to 8 blocks, Q (or ↩ Undo) to take one back. Then everyone races the course with all the built blocks in the world. Bots build too offline.
+- **BuxZ rewards:** TAG pays half your points in BuxZ at the end of a round (up to 75). BLOCK BUILDERS RACE pays 30 / 21 / 15 / 10 / 7 / 5 BuxZ for 1st to 6th. Spend them in the Marketplace on hats, trails, wings and colours.
+- **Join friends:** the Friends tab shows what each online friend is playing, with a ▶ Join button that drops you into their game.
+- **Weekly leaderboards:** the home page boards now include TAG (highest points) and BLOCK BUILDERS RACE (fastest finish). Boards reset every week. Online only.
+- **Report in chat:** tap ⚑ next to a chat message, then Report?, to send it to staff (it shows up with the other reports). One report every 15 seconds.
 - **New games:** **TAG** (one player is IT; tag a free player to pass it on, 2.5-minute rounds, needs 2+ players online, or three bots offline) and **BLOCK BUILDERS RACE** (everyone races the same generated course of blocks; stand on blocks to save checkpoints; finishing order scores 10 / 7 / 5 / 3 / 2 / 1; three bots offline).
 - **Rules commands:** `/rules` shows the GAME RULES to everyone. `/rules.edit` lets the owner edit and save them (saved online so everyone sees the same text). `/RTDBrules` opens the Realtime Database rules draft for the owner or a developer, with a Copy button. The app cannot publish database rules itself, so paste the copied text into Firebase > Realtime Database > Rules and Publish.
 
