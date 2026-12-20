@@ -22,7 +22,7 @@ BloxZ v3.5.0 (19 Dec 2026) adds **chat verification** and the **✔ Verified bad
 
 - **Badge:** ✔ shows for Verified players and staff (any rank above player). Premium no longer shows a tick.
 - **AFK:** if you do not move for 10 minutes in a multiplayer game you are removed to the menu. Presence is sent by a timer, so players who are briefly idle or on a locked screen stay visible.
-- **Slider & Indev Log (v3.5.0, 19 Dec 2026):** new tiles for TAG and BLOCK BUILDERS RACE (online: real players; offline: vs bots), plus Indev Log cards for both games and the AFK / presence fix.
+- **Update slider:** cut down to 6 slides: Verify (chat + ✔ badge), TAG, BLOCK BUILDERS RACE, BuxZ rewards, then Friends / boards / report online or STEAL A BLOCK offline, and 99 Nights in a Sandy Oasis. The full list of changes stays in the Indev Log.
 - **Block Builders building:** each round now starts with a 30-second BUILD part. Press E (or 🧱 Place) to put down up to 8 blocks, Q (or ↩ Undo) to take one back. Then everyone races the course with all the built blocks in the world. Bots build too offline.
 - **BuxZ rewards:** TAG pays half your points in BuxZ at the end of a round (up to 75). BLOCK BUILDERS RACE pays 30 / 21 / 15 / 10 / 7 / 5 BuxZ for 1st to 6th. Spend them in the Marketplace on hats, trails, wings and colours.
 - **Join friends:** the Friends tab shows what each online friend is playing, with a ▶ Join button that drops you into their game.
