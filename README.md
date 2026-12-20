@@ -10,7 +10,7 @@ Built and developed by **Pixlect Studio**.
 
 ## Latest Update
 
-BloxZ v3.5.0 (19 Dec 2026) adds **chat verification** and the **✔️ Verified badge**, and turns 99 Nights into **99 NIGHTS IN A SANDY OASIS**: palm trees, cacti, dunes and a pond, and much scarier nights (glowing eyes, whispers, thunder, a heartbeat when the Deer is close, and a jumpscare). The home page is also cleaner: the extra New Games row is gone.
+BloxZ v3.5.0 (19 Dec 2026) adds **chat verification** and the **✔ Verified badge**, and turns 99 Nights into **99 NIGHTS IN A SANDY OASIS**: palm trees, cacti, dunes and a pond, and much scarier nights (glowing eyes, whispers, thunder, a heartbeat when the Deer is close, and a jumpscare). The home page is also cleaner: the extra New Games row is gone.
 
 ### Chat verification
 - To send chat messages, verify your account: email **dxb.gamer.2014@gmail.com** with your BloxZ username, or enter your chat code in **🔑 CODE**.
@@ -18,8 +18,9 @@ BloxZ v3.5.0 (19 Dec 2026) adds **chat verification** and the **✔️ Verified 
 - Being able to chat does **not** give the Verified badge.
 - Emails use a ready template: **Your username :** (filled in for you), **Why?** and **Age :**. There is a 📋 Copy Email button too.
 - **Apply for Staff:** email **dxb.gamer.2014@gmail.com** with your username, why you want to be staff and your age.
-- **✔️ Verified badge:** email **dxb.gamer.2014@gmail.com**. You get a personal one-time code; enter it in 🔑 CODE. Each code works once and deletes itself 5 seconds after it is used; using it again says "This code was already used". There are two kinds of code: chat-only codes (chat, no tick) and Verified codes (chat + ✔️). The owner makes them in BloxZ: `/vcode.chat` opens the Chat codes popup and `/vcode.verify` opens the Verified codes popup, where you type your own code. `/verify.ppl` shows everyone with the ✔️ Verified badge and `/vchat.ppl` shows everyone who is chat-verified (owner only, with a button to remove access). The Offline package can redeem badge codes too while it has a stable internet connection.
+- **✔ Verified badge:** email **dxb.gamer.2014@gmail.com**. You get a personal one-time code; enter it in 🔑 CODE. Each code works once and deletes itself 5 seconds after it is used; using it again says "This code was already used". There are two kinds of code: chat-only codes (chat, no tick) and Verified codes (chat + ✔). The owner makes them in BloxZ: `/vcode.chat` opens the Chat codes popup and `/vcode.verify` opens the Verified codes popup, where you type your own code. `/verify.ppl` shows everyone with the ✔ Verified badge and `/vchat.ppl` shows everyone who is chat-verified (owner only, with a button to remove access). The Offline package can redeem badge codes too while it has a stable internet connection.
 
+- **Badge:** ✔ shows for Verified players and staff (any rank above player). Premium no longer shows a tick.
 - **AFK:** if you do not move for 10 minutes in a multiplayer game you are removed to the menu. Presence is sent by a timer, so players who are briefly idle or on a locked screen stay visible.
 - **Slider & Indev Log (v3.5.0, 19 Dec 2026):** new tiles for TAG and BLOCK BUILDERS RACE (online: real players; offline: vs bots), plus Indev Log cards for both games and the AFK / presence fix.
 - **New games:** **TAG** (one player is IT; tag a free player to pass it on, 2.5-minute rounds, needs 2+ players online, or three bots offline) and **BLOCK BUILDERS RACE** (everyone races the same generated course of blocks; stand on blocks to save checkpoints; finishing order scores 10 / 7 / 5 / 3 / 2 / 1; three bots offline).
