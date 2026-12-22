@@ -44,10 +44,10 @@ BloxZ v3.5.0 (19 Dec 2026) adds **chat verification** and the **✔ Verified bad
 - **🛟 Chat with staff in Connect:** the built-in 🔗 Connect now lists every staff member (owner, developer, admin, mod, helper). Players pick whichever one they want and message them privately, even before they're verified. Staff get a Help requests list.
 - **ATP fix (database rules):** ATP: Among The People keeps its lobbies and rooms in its own `atp_game` folder, outside `BloxZ`. The `/RTDBrules` draft now gives `atp_game` read and write, so publishing the rules no longer blocks ATP.
 - **🔒 Ranks only through codes:** every device now signs in to Firebase anonymously (players notice nothing). A staff rank (helper, mod, admin, developer, owner) only comes from typing a real rank code in 🔑 CODE, and it is saved for that device and account (`BloxZ/StaffDev`). Rank codes live hidden in `BloxZ/RankKeys` (only the owner can read them). The database rules now check the rank before anyone can change ranks, bans, kicks, mutes, warnings, suspensions, staff actions, settings, config, announcements, verify and chat codes, or send more than 5000 BuxZ. The old `Roles` list and the `/role` command are gone; ranks show in `BloxZ/Ranks`.
-- **🤬 Chat filter:** swear words (including sh1t, fuuuck, f u c k) become ****, and phone numbers, emails and street addresses become [hidden], in BloxZ chat and in BLXZ-Connect, both when sending and when showing messages. The official BloxZ email is always allowed.
+- **🤬 Chat filter:** swear words (including sh1t, fuuuck, f u c k) become ****, and phone numbers, emails, street addresses and links become [hidden], in BloxZ chat and in BLXZ-Connect, both when sending and when showing messages. The official BloxZ email and BloxZ's own site are always allowed.
 - **🔑 Account recovery:** new accounts get a recovery code at sign-up (Copy / Download, shown once). **Forgot password?** on the log-in screen resets the password with it and gives a new code. Older accounts: owners and developers can reset a password in 🛠️ Staff › Players (one-time password + recovery code).
 - **🛠️ Staff panel:** side menu › 🛠️ Staff, or `/staff`. Tabs: Reports, Players (mute, warn, kick, allow chat, Verified, suspend, reset password, remove rank, history), Ranks (staff list; owner: add/delete rank codes and turn on the shared chat code), Codes, Server (broadcast, lock/clear chat, maintenance, rules).
-- **🔑 /rank.codes (owner only):** shows every rank code grouped by rank (Owner, Developer, Admin, Mod, Helper). You can edit a code, move it to another rank, add new ones (🎲 makes a random code), copy or delete them, and hide or show them. Also in 🛠️ Staff › Ranks.
+- **🔑 /rank.codes (owner only):** shows every rank code grouped by rank (Owner, Developer, Admin, Mod, Helper). You can edit a code, move it to another rank, add new ones (🎲 makes a random code), copy or delete them, and hide or show them. There must always be at least one owner code, so the last one can be renamed but not deleted or moved. Also in 🛠️ Staff › Ranks.
 - **⚙️ Settings:** new *Chat & notifications* section: show chat on/off, notifications on/off, show me in Who's online.
 - **🔔 Notifications:** a bell in the top bar for friend requests, staff replies, staff inbox messages, friends who start playing (tap to join), Developer Updates and new BloxZ versions.
 - **🗓️ Weekly quests:** three bigger quests each week (up to 400 BuxZ each) under the daily quests on Home, including TAG rounds, Block Builders races and STEAL A BLOCK steals.
@@ -178,6 +178,19 @@ BloxZ is a beta release. This means:
 - Daily BloxZPay processing depends on the sender logging in.
 
 Please report bugs and problems so they can be reviewed.
+
+## BloxZ Team
+
+| Player | Rank |
+|---|---|
+| Someone_30 | 👑 Owner |
+| Tope_gaming | 👑 Owner |
+| NotMcPro | 🛠️ Developer |
+| SP4CED_0UT | 🛡️ Admin |
+
+In game, each rank is switched on by entering its rank code in 🔑 CODE.
+
+**Ownership:** Tope_gaming holds 10.67% ownership of Pixlect Studio / BloxZ, per DXB-Gamer.
 
 ## Credits
 
