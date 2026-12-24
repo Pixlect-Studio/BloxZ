@@ -1,6 +1,6 @@
 # BloxZ
 
-**v3.5.0 UPDATE**
+**v4.0.0 UPDATE**
 
 BloxZ is a browser-based multiplayer game platform featuring 3D gameplay, obstacle challenges, player interaction, and an in-game virtual currency called **BuxZ**.
 
@@ -10,7 +10,7 @@ Built and developed by **Pixlect Studio**.
 
 ## Latest Update
 
-BloxZ v3.5.0 (19 Dec 2026) adds **chat verification** and the **✔ Verified badge**, and turns 99 Nights into **99 NIGHTS IN A SANDY OASIS**: palm trees, cacti, dunes and a pond, and much scarier nights (glowing eyes, whispers, thunder, a heartbeat when the Deer is close, and a jumpscare). The home page is also cleaner: the extra New Games row is gone.
+BloxZ v4.0.0 (24 Dec 2026) adds **STORMBLOCK**, a full 3D battle royale against AI bots, and strips the home slider right down: it now shows only account/chat verification and Stormblock, nothing else. v3.5.0 (19 Dec 2026) added **chat verification** and the **✔ Verified badge**, and turned 99 Nights into **99 NIGHTS IN A SANDY OASIS**: palm trees, cacti, dunes and a pond, and much scarier nights (glowing eyes, whispers, thunder, a heartbeat when the Deer is close, and a jumpscare). The home page is also cleaner: the extra New Games row is gone.
 
 ### Chat verification
 - To send chat messages, verify your account: email **dxb.gamer.2014@gmail.com** with your BloxZ username, or enter your chat code in **🔑 CODE**.
@@ -23,7 +23,7 @@ BloxZ v3.5.0 (19 Dec 2026) adds **chat verification** and the **✔ Verified bad
 - **Badge:** ✔ shows for Verified players and staff (any rank above player). Premium no longer shows a tick.
 - **Players no longer vanish:** other players (and in STEAL A BLOCK their base) used to disappear when their updates arrived late or their device clock was off. A player now stays as long as your device keeps receiving their updates, the avatar is only re-sent when it changes, and paused players stay visible.
 - **AFK:** if you do not move for 10 minutes in a multiplayer game you are removed to the menu. Presence is sent by a timer, so players who are briefly idle or on a locked screen stay visible.
-- **Update slider:** 6 slides. **VERIFY ACCOUNT** (✔ badge) and **VERIFY TO CHAT** always stay at the front. Online: VERIFY ACCOUNT, VERIFY TO CHAT, TAG, BLOCK BUILDERS RACE, Friends / boards / report, 99 Nights in a Sandy Oasis. Offline (no chat): VERIFY ACCOUNT, TAG vs bots, BLOCK BUILDERS vs bots, BuxZ rewards, STEAL A BLOCK, 99 Nights. The full list of changes stays in the Indev Log.
+- **Update slider (v4.0.0):** cut right down to just 2-3 slides. **VERIFY ACCOUNT** (✔ badge) and, online only, **VERIFY TO CHAT** always stay at the front - then **STORMBLOCK**. Every other game/feature slide (TAG, BLOCK BUILDERS RACE, Marketplace, Friends, STEAL A BLOCK, 99 Nights) was removed from the slider; those games are all still fully playable from the game list, this only changes what the home banner promotes. The full list of changes stays in the Indev Log.
 - **First-time verify popup:** the first time you join BloxZ online and can't chat yet, a **"Verify yourself to chat"** popup appears (after the tutorial and daily reward), with a matching chat message. It shows once per account and never for staff or players who are already verified or chat-verified.
 - **Block Builders building:** each round now starts with a 30-second BUILD part. Press E (or 🧱 Place) to put down up to 8 blocks, Q (or ↩ Undo) to take one back. Then everyone races the course with all the built blocks in the world. Bots build too offline.
 - **BuxZ rewards:** TAG pays half your points in BuxZ at the end of a round (up to 75). BLOCK BUILDERS RACE pays 30 / 21 / 15 / 10 / 7 / 5 BuxZ for 1st to 6th. Spend them in the Marketplace on hats, trails, wings and colours.
