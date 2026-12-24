@@ -10,7 +10,7 @@ Built and developed by **Pixlect Studio**.
 
 ## Latest Update
 
-BloxZ v4.0.0 (24 Dec 2026) adds **STORMBLOCK**, a full 3D battle royale against AI bots, and strips the home slider right down: it now shows only account/chat verification and Stormblock, nothing else. v3.5.0 (19 Dec 2026) added **chat verification** and the **✔ Verified badge**, and turned 99 Nights into **99 NIGHTS IN A SANDY OASIS**: palm trees, cacti, dunes and a pond, and much scarier nights (glowing eyes, whispers, thunder, a heartbeat when the Deer is close, and a jumpscare). The home page is also cleaner: the extra New Games row is gone.
+BloxZ v4.0.0 (24 Dec 2026) adds **STORMBLOCK**, a full 3D battle royale against AI bots, and strips the home slider right down: it now shows only account/chat verification and Stormblock, nothing else. It also fixes a bug where an entered rank code (owner, developer, admin, mod, helper) could silently fail to stick on a device playing as a guest or before logging in, forcing you to re-enter it - rank codes now apply reliably and stay saved on that device. v3.5.0 (19 Dec 2026) added **chat verification** and the **✔ Verified badge**, and turned 99 Nights into **99 NIGHTS IN A SANDY OASIS**: palm trees, cacti, dunes and a pond, and much scarier nights (glowing eyes, whispers, thunder, a heartbeat when the Deer is close, and a jumpscare). The home page is also cleaner: the extra New Games row is gone.
 
 ### Chat verification
 - To send chat messages, verify your account: email **dxb.gamer.2014@gmail.com** with your BloxZ username, or enter your chat code in **🔑 CODE**.
