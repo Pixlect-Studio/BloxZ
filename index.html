@@ -7454,7 +7454,7 @@ const PIN=[
 /* fallback slides: used offline always, and online until Firebase has its own list (or if Firebase can't be reached) */
 const DEF=[
  {e:'⛈️',t:'NEW: STORMBLOCK!',d:'Drop onto an island, loot weapons and build cover, and outlast up to 50 bots as the storm closes in. A full battle royale, built right into BloxZ.',b:'⛈️ Play Stormblock',c:['#ffc531','#0f6e7c'],go:()=>launch('storm')},
- {online:1,e:'🪟',t:'Download the App! (BETA)',d:'Get BloxZ as a native Windows app: the same online game, its own window, no browser tab needed. Early beta - please report anything odd.',b:'Download ⬇',c:['#00adef','#0f6e7c'],go:()=>bzWinConfirm('WINDOWS_APP_URL_PLACEHOLDER')},
+ {online:1,e:'🪟',t:'Download the App! (BETA)',d:'Get BloxZ as a native Windows app: the same online game, its own window, no browser tab needed. Early beta - please report anything odd.',b:'Download ⬇',c:['#00adef','#0f6e7c'],go:()=>bzWinConfirm('https://github.com/Pixlect-Studio/BloxZ/releases/download/windows-app-beta/BloxZ-Setup.exe')},
 ].filter(x=>window.BZ_OFFLINE?!x.online:!x.offline);
 /* whitelisted actions a Firebase slide can trigger - never arbitrary code, just a safe keyword + optional arg */
 const SLIDE_GO={
