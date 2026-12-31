@@ -2394,6 +2394,10 @@ async function doAuth(create){if(!db){uMsg('Online database unavailable - cannot
  $('uname').insertAdjacentHTML('afterend',"<input id='upass' type='password' maxlength='64' placeholder='Password'><p id='umsg' style='color:#ff6b6b;min-height:18px'></p>");
  $('uok').textContent='Log in';$('uok').insertAdjacentHTML('afterend',"<button class='btn alt' id='usign'>Create account</button>");
  $('uok').onclick=()=>doAuth(false);$('usign').onclick=()=>doAuth(true);$('upass').onkeydown=$('uname').onkeydown=e=>{if(e.key==='Enter')doAuth(false)};
+ /* embedded mode (e.g. BLXZ Hub's BloxZ tab) can hand in a saved login via window.BLXZ_EMBED,
+    same shape as the one BLXZ-Connect already accepts - seed it into localStorage so the normal
+    saved-login restore right below picks it up and signs in automatically, no second prompt */
+ try{if(window.BLXZ_EMBED&&window.BLXZ_EMBED.u&&window.BLXZ_EMBED.cred){localStorage.setItem('bloxz-user',window.BLXZ_EMBED.u);localStorage.setItem('bloxz-cred',window.BLXZ_EMBED.cred)}}catch(e){}
  let u0='',c0='';try{u0=localStorage.getItem('bloxz-user')||'';c0=localStorage.getItem('bloxz-cred')||''}catch(e){}
  if(u0)$('uname').value=u0;
  async function bloxzRestoreSavedLogin(){
